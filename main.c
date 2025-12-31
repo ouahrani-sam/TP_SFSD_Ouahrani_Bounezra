@@ -1,4 +1,3 @@
-#include <time.h>
 
 #include "part3.h"
 
@@ -6,7 +5,7 @@ LnOF_blk *buf;
 
 int main(void) {
     srand(time(NULL));
-    long n=8000;
+    long n=40;
     LnOF_std *F;
     idx_table T1;
     long C2= create_students_file(&F, &T1, "students_esi.bin",n);
@@ -15,7 +14,11 @@ int main(void) {
     LnOF_print_block(F,1);
 
     for (int i=0; i< 5; i++) {
-        printf("%d      ",g_resident_idx.resident_yes.data[i]);
+        printf("%d      ",g_resident_idx.resident.data[i]);
+
+
     }
+
+    bit_TnOF *T;
 
 }

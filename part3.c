@@ -200,7 +200,7 @@ long modify_student_info(LnOF_std *F, idx_table T1, int key, int choice) { //mod
            break;
    }
    //i>=1
-   updateBitmapsForStudent(&g_blood_type_idx, &g_resident_idx,
+   update_bitmaps_student(&g_blood_type_idx, &g_resident_idx,&g_gender_idx,
                                 &g_year_study_idx, &g_speciality_idx,
                                 &g_birth_year_idx, &temp, (i-1)*MAXTAB +j);
    buf.tab[j] = temp;

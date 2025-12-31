@@ -6,14 +6,13 @@
 
 BloodTypeIndex g_blood_type_idx;
 ResidentIndex g_resident_idx;
+GenderIndex g_gender_idx;
 YearStudyIndex g_year_study_idx;
 SpecialityIndex g_speciality_idx;
 BirthYearIndex g_birth_year_idx;
 
-
 const char *wilayas[59] = {
-    "", // index 0 unused
-    "Adrar", "Chlef", "Laghouat", "Oum El Bouaghi",
+    "", "Adrar", "Chlef", "Laghouat", "Oum El Bouaghi",
     "Batna", "Bejaia", "Biskra", "Bechar", "Blida",
     "Bouira", "Tamanrasset", "Tebessa", "Tlemcen", "Tiaret",
     "Tizi Ouzou", "Algiers", "Djelfa", "Jijel", "Setif",
@@ -28,14 +27,14 @@ const char *wilayas[59] = {
     "Djanet", "El M'Ghair", "El Meniaa"
 };
 
-const char *study_years[6] = { "", "1CP", "2CP", "1CS", "2CS", "3CS" };// study year
+const char *study_years[6] = { "", "1CP", "2CP", "1CS", "2CS", "3CS" };
 
 const char *fixed_speciality[4] = {
     "",
-    "Integrated Preparatory Classes",  // 1CP
-    "Integrated Preparatory Classes",  // 2CP
-    "Common Core"                      // 1CS
-}; //1cp, 2cp and 1cs
+    "Integrated Preparatory Classes",
+    "Integrated Preparatory Classes",
+    "Common Core"
+};
 
 const char *cs_speciality[5] = {
     "",
@@ -43,45 +42,38 @@ const char *cs_speciality[5] = {
     "Computer Systems (SIQ)",
     "Software and Computer Systems (SIL)",
     "Intelligent Systems and Data (SID)",
-};//2cs and 3cs
+};
 
 const char *blood_types[9] = {
-    "",     // index 0 unused
-    "O+","A+","B+","O-","A-","AB+","B-","AB-"
+    "", "O+","A+","B+","O-","A-","AB+","B-","AB-"
 };
 
 /**** ****************************************** ****/
 /**** The LnOF abstract machines                 ****/
 /**** ****************************************** ****/
 
-void LnOF_open(LnOF_std **F, const char *fname, char mode)
-{
+void LnOF_open(LnOF_std **F, const char *fname, char mode) {
     *F = malloc( sizeof( LnOF_std) );
     if ( mode == 'E' || mode == 'e' ) {
-        // opening an existing LnOF file ...
         (*F)->f = fopen( fname, "rb+" );
         if ( (*F)->f == NULL ) {
             perror( "LnOF_open" );
             exit( EXIT_FAILURE );
         }
-        // loading header part in main memory (in (*F)->h)
         fread( &((*F)->h), sizeof(LnOF_hdr), 1, (*F)->f );
     }
-    else { // mode == 'N' || mode == 'n'
-        // creating a new LnOF file ...
+    else {
         (*F)->f = fopen( fname, "wb+" );
         if ( (*F)->f == NULL ) {
             perror( "LnOF_open" );
             exit( EXIT_FAILURE );
         }
-        // initializing the header part in main memory (in (*)->h)
         (*F)->h.head=0;
         (*F)->h.tail = 0;
         (*F)->h.nblk =-1;
         fwrite( &((*F)->h), sizeof(LnOF_hdr), 1, (*F)->f );
     }
 }
-
 
 void LnOF_close(LnOF_std *F){
     fseek(F->f, 0L, SEEK_SET);
@@ -90,15 +82,16 @@ void LnOF_close(LnOF_std *F){
     free( F );
 }
 
-void LnOF_readBlock(LnOF_std *F, long i, LnOF_blk *buf)
-{
+void LnOF_readBlock(LnOF_std *F, long i, LnOF_blk *buf) {
     fseek(F->f, sizeof(LnOF_hdr) + (i-1)*sizeof(LnOF_blk), SEEK_SET);
     fread( buf, sizeof(LnOF_blk), 1, F->f );
 }
+
 void LnOF_writeBlock(LnOF_std *F, long i, LnOF_blk *buf){
     fseek(F->f, sizeof(LnOF_hdr) + (i-1)*sizeof(LnOF_blk), SEEK_SET);
     fwrite( buf, sizeof(LnOF_blk), 1, F->f );
 }
+
 void setHeader(LnOF_std *F, char *hname, long val){
     if ( strcmp( hname , "tail" ) == 0 ) { F->h.tail = val; return; }
     if ( strcmp( hname , "head" ) == 0 ) { F->h.head = val; return; }
@@ -111,15 +104,16 @@ long getHeader(LnOF_std *F, char *hname){
     if ( strcmp( hname , "tail" ) == 0 ) return F->h.tail;
     if ( strcmp( hname , "nblk" ) == 0 ) return F->h.nblk;
     fprintf(stderr, "getHeader : Unknown headerName: \"%s\"\n", hname);
+    return -1;
 }
 
 long LnOF_allocBlock(LnOF_std *F){
-long i;
-       i=F->h.nblk+1;
-       F->h.nblk++;
-   return i;
+    long i = F->h.nblk+1;
+    F->h.nblk++;
+    return i;
 }
-void LnOF_freeBlock(LnOF_std *F, long i){ //remark we always free from last node, so this abstract machine is custom
+
+void LnOF_freeBlock(LnOF_std *F, long i){
     LnOF_blk buf;
     if (i>1) {
         LnOF_readBlock(F,i-1,&buf);
@@ -128,39 +122,33 @@ void LnOF_freeBlock(LnOF_std *F, long i){ //remark we always free from last node
         setHeader(F,"tail",i-1);
         setHeader(F,"nblk",i-1);
     }
-    else { //means were deleting the entire file
-        setHeader(F,"head",0);   //must treat setting the number of records to 0 in the delete function
+    else {
+        setHeader(F,"head",0);
         setHeader(F,"tail",0);
         setHeader(F,"nblk",0);
     }
 }
 
-
 /**** ****************************************** ****/
 /**** The primary index abstract machines        ****/
 /**** ****************************************** ****/
 
-void idx_TOF_open( idx_TOF **F, char *fname, char mode )
-{
+void idx_TOF_open( idx_TOF **F, char *fname, char mode ) {
    *F = malloc( sizeof( idx_TOF) );
    if ( mode == 'E' || mode == 'e' ) {
-        // opening an existing TOF file ...
 	(*F)->f = fopen( fname, "rb+" );
 	if ( (*F)->f == NULL ) {
            perror( "idx_TOF_open" );
            exit( EXIT_FAILURE );
         }
-        // loading header part in main memory (in (*F)->h)
 	fread( &((*F)->h), sizeof(idx_hdr), 1, (*F)->f );
    }
-   else { // mode == 'N' || mode == 'n'
-        // creating a new TOF file ...
+   else {
 	(*F)->f = fopen( fname, "wb+" );
 	if ( (*F)->f == NULL ) {
            perror( "idx_TOF_open" );
            exit( EXIT_FAILURE );
         }
-        // initializing the header part in main memory (in (*F)->h)
 	(*F)->h.nBlock = 0;
 	(*F)->h.nIns = 0;
 	(*F)->h.nDel = 0;
@@ -168,56 +156,37 @@ void idx_TOF_open( idx_TOF **F, char *fname, char mode )
    }
 }
 
-
-// close a TOF file :
-// the header is first saved at the beginning of the file and the idx_TOF variable is freed
-void idx_TOF_close( idx_TOF *F )
-{
-   // saving header part in secondary memory (at the beginning of the stream F->f)
+void idx_TOF_close( idx_TOF *F ) {
    fseek(F->f, 0L, SEEK_SET);
    fwrite( &F->h, sizeof(idx_hdr), 1, F->f );
    fclose(F->f);
    free( F );
 }
 
-
-// reading data block number i into variable buf
-void idx_TOF_readBlock( idx_TOF *F, long i, idx_blk *buf )
-{
+void idx_TOF_readBlock( idx_TOF *F, long i, idx_blk *buf ) {
    fseek(F->f, sizeof(idx_hdr) + (i-1)*sizeof(idx_blk), SEEK_SET);
    fread( buf, sizeof(idx_blk), 1, F->f );
 }
 
-
-// writing the contents of the variable buf in data block number i
-void idx_TOF_writeBlock( idx_TOF *F, long i, idx_blk *buf )
-{
+void idx_TOF_writeBlock( idx_TOF *F, long i, idx_blk *buf ) {
    fseek(F->f, sizeof(idx_hdr) + (i-1)*sizeof(idx_blk), SEEK_SET);
    fwrite( buf, sizeof(idx_blk), 1, F->f );
 }
 
-
-// header modification
-void idx_TOF_setHeader( idx_TOF *F , char *hname , long val )
-{
+void idx_TOF_setHeader( idx_TOF *F , char *hname , long val ) {
    if ( strcmp( hname , "nBlock" ) == 0 ) { F->h.nBlock = val; return; }
    if ( strcmp( hname , "nIns" ) == 0 ) { F->h.nIns = val; return; }
    if ( strcmp( hname , "nDel" ) == 0 ) { F->h.nDel = val; return; }
    fprintf(stderr, "setHeader : Unknown headerName: \"%s\"\n", hname);
 }
 
-
-// header value
-long idx_TOF_getHeader( idx_TOF *F , char * hname )
-{
+long idx_TOF_getHeader( idx_TOF *F , char * hname ) {
    if ( strcmp( hname , "nBlock" ) == 0 ) return F->h.nBlock;
    if ( strcmp( hname , "nIns" ) == 0 ) return F->h.nIns;
    if ( strcmp( hname , "nDel" ) == 0 ) return F->h.nDel;
    fprintf(stderr, "getHeader : Unknown headerName: \"%s\"\n", hname);
    return -1;
 }
-
-
 
 /**** ****************************************** ****/
 /**** The bitmap abstract machines               ****/
@@ -231,7 +200,6 @@ void bit_TnOF_open( bit_TnOF **T, char *fname, char mode ) {
             perror( "bit_TnOF_open" );
             exit( EXIT_FAILURE );
         }
-         //loading header part in main memory
         fread( &((*T)->h), sizeof(bit_hdr), 1, (*T)->f );
     }
     else {
@@ -240,26 +208,29 @@ void bit_TnOF_open( bit_TnOF **T, char *fname, char mode ) {
             perror( "bit_TnOF_open" );
             exit( EXIT_FAILURE );
         }
-        //initializing header in main memory
         (*T)->h.num_bytes=0;
         (*T)->h.num_students=0;
         fwrite( &((*T)->h), sizeof(bit_hdr), 1, (*T)->f );
     }
-};
+}
+
 void bit_TnOF_close( bit_TnOF *T ) {
     fseek( T->f, 0, SEEK_SET );
     fwrite(&T->h, sizeof(bit_hdr), 1, T->f );
     fclose( T->f );
     free( T );
-};
+}
+
 void bit_TnOF_readBlock( bit_TnOF *T, long i, bit_blk *buf ) {
     fseek( T->f, sizeof(bit_hdr)+ (i-1)*sizeof(bit_blk), SEEK_SET );
     fread( buf, sizeof(bit_blk), 1, T->f );
 }
+
 void bit_TnOF_writeBlock( bit_TnOF *T, long i, bit_blk *buf ) {
     fseek( T->f, sizeof(bit_hdr) + (i-1)*sizeof(bit_blk), SEEK_SET );
     fwrite( buf, sizeof(bit_blk), 1, T->f );
 }
+
 void bit_TnOF_setHeader( bit_TnOF *T,char* hname, long val ) {
     if ( strcmp( hname , "num_students" ) == 0 ) {
         T->h.num_students = val;
@@ -271,6 +242,7 @@ void bit_TnOF_setHeader( bit_TnOF *T,char* hname, long val ) {
     }
     fprintf(stderr, "setHeader : Unknown headerName: \"%s\"\n", hname);
 }
+
 long bit_TnOF_getHeader( bit_TnOF *T, char *hname ) {
     if ( strcmp( hname , "num_students" ) == 0 ) {
         return T->h.num_students;
@@ -283,65 +255,52 @@ long bit_TnOF_getHeader( bit_TnOF *T, char *hname ) {
 }
 
 
-
-// ============================================================================
-// BASIC BITMAP OPERATIONS - IMPLEMENTATION
-// ============================================================================
+/**** ****************************************** ****/
+/**** The basc bitmap operations               ****/
+/**** ****************************************** ****/
 
 Bitmap createBitmap(int num_students) {
     Bitmap bm;
     bm.num_students = num_students;
-    bm.num_bytes = (num_students + 7) / 8;  // Round up
+    bm.num_bytes = (num_students + 7) / 8;
     bm.data = (unsigned char *)calloc(bm.num_bytes, sizeof(unsigned char));
-
     if (bm.data == NULL) {
         printf("ERROR: Memory allocation failed for bitmap!\n");
         exit(1);
     }
-
     return bm;
 }
 
 void setBit(Bitmap *bm, int position) {
     if (position < 0 || position >= bm->num_students) return;
-
     int byte_index = position / 8;
     int bit_offset = position % 8;
-
     bm->data[byte_index] |= (1 << (7 - bit_offset));
 }
 
 void clearBit(Bitmap *bm, int position) {
     if (position < 0 || position >= bm->num_students) return;
-
     int byte_index = position / 8;
     int bit_offset = position % 8;
-
     bm->data[byte_index] &= ~(1 << (7 - bit_offset));
 }
 
 int getBit(Bitmap *bm, int position) {
     if (position < 0 || position >= bm->num_students) return 0;
-
     int byte_index = position / 8;
     int bit_offset = position % 8;
-
     return (bm->data[byte_index] >> (7 - bit_offset)) & 1;
 }
-
 
 Bitmap bitmapAND(Bitmap *bm1, Bitmap *bm2) {
     if (bm1->num_students != bm2->num_students) {
         printf("ERROR: Bitmaps must have same size for AND operation!\n");
         exit(1);
     }
-
     Bitmap result = createBitmap(bm1->num_students);
-
     for (int i = 0; i < bm1->num_bytes; i++) {
         result.data[i] = bm1->data[i] & bm2->data[i];
     }
-
     return result;
 }
 
@@ -350,13 +309,18 @@ Bitmap bitmapOR(Bitmap *bm1, Bitmap *bm2) {
         printf("ERROR: Bitmaps must have same size for OR operation!\n");
         exit(1);
     }
-
     Bitmap result = createBitmap(bm1->num_students);
-
     for (int i = 0; i < bm1->num_bytes; i++) {
         result.data[i] = bm1->data[i] | bm2->data[i];
     }
+    return result;
+}
 
+Bitmap bitmapNOT(Bitmap *bm) {
+    Bitmap result = createBitmap(bm->num_students);
+    for (int i = 0; i < bm->num_bytes; i++) {
+        result.data[i] = ~(bm->data[i]);
+    }
     return result;
 }
 
@@ -367,55 +331,41 @@ void freeBitmap(Bitmap *bm) {
     }
 }
 
-// ============================================================================
-// HELPER FUNCTIONS TO MAP VALUES TO BITMAP INDICES - IMPLEMENTATION
-// ============================================================================
+
+/**** ****************************************** ****/
+/**** The bitmap helper functions                ****/
+/**** ****************************************** ****/
 
 int getBloodTypeIndex(const char *blood_type) {
-    // blood_types[1] = "O+", blood_types[2] = "A+", ..., blood_types[8] = "AB-"
-    // We need to return 0-7 for bitmap indices
     for (int i = 1; i <= 8; i++) {
         if (strcmp(blood_type, blood_types[i]) == 0) {
-            return i - 1;  // Return 0-7
+            return i - 1;
         }
     }
     return -1;
 }
 
 int getYearStudyIndex(const char *year_study) {
-    // study_years[1] = "1CP", study_years[2] = "2CP", ..., study_years[5] = "3CS"
-    // We need to return 0-4 for bitmap indices
     for (int i = 1; i <= 5; i++) {
         if (strcmp(year_study, study_years[i]) == 0) {
-            return i - 1;  // Return 0-4
+            return i - 1;
         }
     }
     return -1;
 }
 
 int getSpecialityIndex(const char *speciality) {
-    // Check fixed_speciality first (indices 1-3)
     for (int i = 1; i <= 3; i++) {
         if (strcmp(speciality, fixed_speciality[i]) == 0) {
-            // fixed_speciality[1] = "IPC" -> bitmap index 0
-            // fixed_speciality[2] = "IPC" -> bitmap index 0
-            // fixed_speciality[3] = "Common Core" -> bitmap index 1
-            if (i == 1 || i == 2) return 0;  // Integrated Preparatory Classes
-            if (i == 3) return 1;             // Common Core
+            if (i == 1 || i == 2) return 0;
+            if (i == 3) return 1;
         }
     }
-
-    // Check cs_speciality (indices 1-4)
     for (int i = 1; i <= 4; i++) {
         if (strcmp(speciality, cs_speciality[i]) == 0) {
-            // cs_speciality[1] = "SIT" -> bitmap index 2
-            // cs_speciality[2] = "SIQ" -> bitmap index 3
-            // cs_speciality[3] = "SIL" -> bitmap index 4
-            // cs_speciality[4] = "SID" -> bitmap index 5
-            return i + 1;  // Return 2-5
+            return i + 1;
         }
     }
-
     return -1;
 }
 
@@ -428,28 +378,31 @@ int getBirthYearIndex(int year) {
 
 int extractYearFromDate(const char *date) {
     if (date == NULL || strlen(date) < 4) return -1;
-
     char year_str[5];
     strncpy(year_str, date, 4);
     year_str[4] = '\0';
     return atoi(year_str);
 }
 
-// ============================================================================
-// INITIALIZE AND FREE ALL BITMAP INDEXES - IMPLEMENTATION
-// ============================================================================
 
-void initializeAllBitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                          YearStudyIndex *ys_idx, SpecialityIndex *spec_idx,
-                          BirthYearIndex *by_idx, int num_students) {
+/**** ****************************************** ****/
+/**** init-ing or freeing bitmaps               ****/
+/**** ****************************************** ****/
+
+void init_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+                          GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                          SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
+                          int num_students) {
     // Blood Type: 8 bitmaps
     for (int i = 0; i < 8; i++) {
         bt_idx->bitmaps[i] = createBitmap(num_students);
     }
 
-    // Resident: 2 bitmaps
-    res_idx->resident_yes = createBitmap(num_students);
-    res_idx->resident_no = createBitmap(num_students);
+    // Resident: 1 bitmap (OPTIMIZED)
+    res_idx->resident = createBitmap(num_students);
+
+    // Gender: 1 bitmap (OPTIMIZED)
+    gen_idx->male = createBitmap(num_students);
 
     // Year Study: 5 bitmaps
     for (int i = 0; i < 5; i++) {
@@ -461,73 +414,69 @@ void initializeAllBitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
         spec_idx->bitmaps[i] = createBitmap(num_students);
     }
 
-    // Birth Year: 6 bitmaps (2003-2008)
+    // Birth Year: 6 bitmaps
     for (int i = 0; i < 6; i++) {
         by_idx->bitmaps[i] = createBitmap(num_students);
     }
 }
 
-void freeAllBitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                    YearStudyIndex *ys_idx, SpecialityIndex *spec_idx,
-                    BirthYearIndex *by_idx) {
-    // Free Blood Type bitmaps
+void free_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+                    GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                    SpecialityIndex *spec_idx, BirthYearIndex *by_idx) {
     for (int i = 0; i < 8; i++) {
         freeBitmap(&(bt_idx->bitmaps[i]));
     }
-
-    // Free Resident bitmaps
-    freeBitmap(&(res_idx->resident_yes));
-    freeBitmap(&(res_idx->resident_no));
-
-    // Free Year Study bitmaps
+    freeBitmap(&(res_idx->resident));
+    freeBitmap(&(gen_idx->male));
     for (int i = 0; i < 5; i++) {
         freeBitmap(&(ys_idx->bitmaps[i]));
     }
-
-    // Free Speciality bitmaps
     for (int i = 0; i < 6; i++) {
         freeBitmap(&(spec_idx->bitmaps[i]));
     }
-
-    // Free Birth Year bitmaps
     for (int i = 0; i < 6; i++) {
         freeBitmap(&(by_idx->bitmaps[i]));
     }
 }
 
-// ============================================================================
-// UPDATE AND CLEAR BITMAPS FOR STUDENTS - IMPLEMENTATION
-// ============================================================================
 
-void updateBitmapsForStudent(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                             YearStudyIndex *ys_idx, SpecialityIndex *spec_idx,
-                             BirthYearIndex *by_idx, student *s, int position) {
-    // Update Blood Type bitmap
+/**** ****************************************** ****/
+/**** update and set/clear bitmaps               ****/
+/**** ****************************************** ****/
+
+void update_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+                             GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                             SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
+                             student *s, int position) {
+    // Blood Type
     int bt_index = getBloodTypeIndex(s->blood_type);
     if (bt_index != -1) {
         setBit(&(bt_idx->bitmaps[bt_index]), position);
     }
 
-    // Update Resident bitmap
+    // Resident (OPTIMIZED: only set if true, leave as 0 if false)
     if (s->resident_uc) {
-        setBit(&(res_idx->resident_yes), position);
-    } else {
-        setBit(&(res_idx->resident_no), position);
+        setBit(&(res_idx->resident), position);
     }
 
-    // Update Year Study bitmap
+    // Gender (OPTIMIZED: only set if male=1, leave as 0 if female=2)
+    if (s->gender == 1) {
+        setBit(&(gen_idx->male), position);
+    }
+
+    // Year Study
     int ys_index = getYearStudyIndex(s->year_study);
     if (ys_index != -1) {
         setBit(&(ys_idx->bitmaps[ys_index]), position);
     }
 
-    // Update Speciality bitmap
+    // Speciality
     int spec_index = getSpecialityIndex(s->speciality);
     if (spec_index != -1) {
         setBit(&(spec_idx->bitmaps[spec_index]), position);
     }
 
-    // Update Birth Year bitmap
+    // Birth Year
     int year = extractYearFromDate(s->date_birth);
     int by_index = getBirthYearIndex(year);
     if (by_index != -1) {
@@ -535,35 +484,31 @@ void updateBitmapsForStudent(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
     }
 }
 
-void clearBitmapsForStudent(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                            YearStudyIndex *ys_idx, SpecialityIndex *spec_idx,
-                            BirthYearIndex *by_idx, student *s, int position) {
-    // Clear Blood Type bitmap
+void clear_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+                            GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                            SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
+                            student *s, int position) {
     int bt_index = getBloodTypeIndex(s->blood_type);
     if (bt_index != -1) {
         clearBit(&(bt_idx->bitmaps[bt_index]), position);
     }
 
-    // Clear Resident bitmap
-    if (s->resident_uc) {
-        clearBit(&(res_idx->resident_yes), position);
-    } else {
-        clearBit(&(res_idx->resident_no), position);
-    }
+    // Clear resident bit (works for both true and false)
+    clearBit(&(res_idx->resident), position);
 
-    // Clear Year Study bitmap
+    // Clear gender bit (works for both male and female)
+    clearBit(&(gen_idx->male), position);
+
     int ys_index = getYearStudyIndex(s->year_study);
     if (ys_index != -1) {
         clearBit(&(ys_idx->bitmaps[ys_index]), position);
     }
 
-    // Clear Speciality bitmap
     int spec_index = getSpecialityIndex(s->speciality);
     if (spec_index != -1) {
         clearBit(&(spec_idx->bitmaps[spec_index]), position);
     }
 
-    // Clear Birth Year bitmap
     int year = extractYearFromDate(s->date_birth);
     int by_index = getBirthYearIndex(year);
     if (by_index != -1) {
@@ -571,11 +516,12 @@ void clearBitmapsForStudent(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
     }
 }
 
-// ============================================================================
-// SAVE BITMAP INDEXES TO FILES - IMPLEMENTATION USING ABSTRACT MACHINES
-// ============================================================================
 
-long saveBitmapIndexesToFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+/**** ****************************************** ****/
+/**** saving bitmaps to files               ****/
+/**** ****************************************** ****/
+
+long save_bitmaps_to_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx, GenderIndex *gen_idx,
                                YearStudyIndex *ys_idx, SpecialityIndex *spec_idx,
                                BirthYearIndex *by_idx) {
     long cost = 0;
@@ -605,34 +551,38 @@ long saveBitmapIndexesToFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
 
     // Save Resident bitmaps (2 bitmaps)
     bit_TnOF_open(&T, "RESIDENT.idx", 'N');
-    bit_TnOF_setHeader(T, "num_students", res_idx->resident_yes.num_students);
-    bit_TnOF_setHeader(T, "num_bytes", res_idx->resident_yes.num_bytes);
+    bit_TnOF_setHeader(T, "num_students", res_idx->resident.num_students);
+    bit_TnOF_setHeader(T, "num_bytes", res_idx->resident.num_bytes);
 
     block_num = 1;
-    // Save resident_yes
+    // Save resident
     int bytes_written = 0;
-    while (bytes_written < res_idx->resident_yes.num_bytes) {
-        int bytes_to_copy = (res_idx->resident_yes.num_bytes - bytes_written < MAXN) ?
-                            (res_idx->resident_yes.num_bytes - bytes_written) : MAXN;
-        memcpy(buf.tab, res_idx->resident_yes.data + bytes_written, bytes_to_copy);
+    while (bytes_written < res_idx->resident.num_bytes) {
+        int bytes_to_copy = (res_idx->resident.num_bytes - bytes_written < MAXN) ?
+                            (res_idx->resident.num_bytes - bytes_written) : MAXN;
+        memcpy(buf.tab, res_idx->resident.data + bytes_written, bytes_to_copy);
         bit_TnOF_writeBlock(T, block_num, &buf);
         cost++;
         block_num++;
         bytes_written += bytes_to_copy;
     }
-    // Save resident_no
+
+    // Save Gender (1 bitmap - OPTIMIZED)
+    bit_TnOF_open(&T, "GENDER.idx", 'N');
+    bit_TnOF_setHeader(T, "num_students", gen_idx->male.num_students);
+    bit_TnOF_setHeader(T, "num_bytes", gen_idx->male.num_bytes);
+    block_num = 1;
     bytes_written = 0;
-    while (bytes_written < res_idx->resident_no.num_bytes) {
-        int bytes_to_copy = (res_idx->resident_no.num_bytes - bytes_written < MAXN) ?
-                            (res_idx->resident_no.num_bytes - bytes_written) : MAXN;
-        memcpy(buf.tab, res_idx->resident_no.data + bytes_written, bytes_to_copy);
+    while (bytes_written < gen_idx->male.num_bytes) {
+        int bytes_to_copy = (gen_idx->male.num_bytes - bytes_written < MAXN) ?
+                            (gen_idx->male.num_bytes - bytes_written) : MAXN;
+        memcpy(buf.tab, gen_idx->male.data + bytes_written, bytes_to_copy);
         bit_TnOF_writeBlock(T, block_num, &buf);
         cost++;
         block_num++;
         bytes_written += bytes_to_copy;
     }
     bit_TnOF_close(T);
-    // printf("Resident index saved to RESIDENT.idx\n");
 
     // Save Year Study bitmaps (5 bitmaps)
     bit_TnOF_open(&T, "YEAR_STUDY.idx", 'N');
@@ -701,14 +651,16 @@ long saveBitmapIndexesToFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
     return cost;
 }
 
-// ============================================================================
-// LOAD BITMAP INDEXES FROM FILES - IMPLEMENTATION USING ABSTRACT MACHINES
-// ============================================================================
+/**** ****************************************** ****/
+/**** loading birmaps from files               ****/
+/**** ****************************************** ****/
 
-long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+
+
+long load_bitmaps_from_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx, GenderIndex * gen_idx,
                                  YearStudyIndex *ys_idx, SpecialityIndex *spec_idx,
                                  BirthYearIndex *by_idx) {
-    long cost = 0;
+    long c = 0;
     bit_TnOF *T;
     bit_blk buf;
 
@@ -726,7 +678,7 @@ long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
         int bytes_read = 0;
         while (bytes_read < num_bytes) {
             bit_TnOF_readBlock(T, block_num, &buf);
-            cost++;
+            c++;
             int bytes_to_copy = (num_bytes - bytes_read < MAXN) ?
                                 (num_bytes - bytes_read) : MAXN;
             memcpy(bt_idx->bitmaps[i].data + bytes_read, buf.tab, bytes_to_copy);
@@ -737,45 +689,53 @@ long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
     bit_TnOF_close(T);
     // printf("Blood Type index loaded from BLOOD_TYPE.idx\n");
 
-    // Load Resident bitmaps (2 bitmaps)
+    // Load Resident bitmap
     bit_TnOF_open(&T, "RESIDENT.idx", 'E');
     num_students = bit_TnOF_getHeader(T, "num_students");
     num_bytes = bit_TnOF_getHeader(T, "num_bytes");
 
     block_num = 1;
-    // Load resident_yes
-    res_idx->resident_yes.num_students = num_students;
-    res_idx->resident_yes.num_bytes = num_bytes;
-    res_idx->resident_yes.data = malloc(num_bytes);
+    // Load resident
+    res_idx->resident.num_students = num_students;
+    res_idx->resident.num_bytes = num_bytes;
+    res_idx->resident.data = malloc(num_bytes);
 
     int bytes_read = 0;
     while (bytes_read < num_bytes) {
         bit_TnOF_readBlock(T, block_num, &buf);
-        cost++;
+        c++;
         int bytes_to_copy = (num_bytes - bytes_read < MAXN) ?
                             (num_bytes - bytes_read) : MAXN;
-        memcpy(res_idx->resident_yes.data + bytes_read, buf.tab, bytes_to_copy);
+        memcpy(res_idx->resident.data + bytes_read, buf.tab, bytes_to_copy);
         block_num++;
         bytes_read += bytes_to_copy;
     }
 
-    // Load resident_no
-    res_idx->resident_no.num_students = num_students;
-    res_idx->resident_no.num_bytes = num_bytes;
-    res_idx->resident_no.data = malloc(num_bytes);
+    // printf("Resident index loaded from RESIDENT.idx\n");
+    bit_TnOF_close(T);
+
+    //Load gender bitmap (1 optimzied)
+    bit_TnOF_open(&T, "GENDER.idx", 'E');
+    num_students = bit_TnOF_getHeader(T, "num_students");
+    num_bytes = bit_TnOF_getHeader(T, "num_bytes");
+    block_num = 1;
+    gen_idx->male.num_students = num_students;
+    gen_idx->male.num_bytes = num_bytes;
+    gen_idx->male.data = malloc(num_bytes);
 
     bytes_read = 0;
     while (bytes_read < num_bytes) {
         bit_TnOF_readBlock(T, block_num, &buf);
-        cost++;
+        c++;
         int bytes_to_copy = (num_bytes - bytes_read < MAXN) ?
-                            (num_bytes - bytes_read) : MAXN;
-        memcpy(res_idx->resident_no.data + bytes_read, buf.tab, bytes_to_copy);
+                            (num_bytes - bytes_read ) : MAXN;
+        memcpy(gen_idx->male.data + bytes_read, buf.tab, bytes_to_copy);
         block_num++;
         bytes_read += bytes_to_copy;
     }
     bit_TnOF_close(T);
-    // printf("Resident index loaded from RESIDENT.idx\n");
+    //printf("Gender idx succefully laoded");
+
 
     // Load Year Study bitmaps (5 bitmaps)
     bit_TnOF_open(&T, "YEAR_STUDY.idx", 'E');
@@ -791,7 +751,7 @@ long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
         bytes_read = 0;
         while (bytes_read < num_bytes) {
             bit_TnOF_readBlock(T, block_num, &buf);
-            cost++;
+            c++;
             int bytes_to_copy = (num_bytes - bytes_read < MAXN) ?
                                 (num_bytes - bytes_read) : MAXN;
             memcpy(ys_idx->bitmaps[i].data + bytes_read, buf.tab, bytes_to_copy);
@@ -816,7 +776,7 @@ long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
         bytes_read = 0;
         while (bytes_read < num_bytes) {
             bit_TnOF_readBlock(T, block_num, &buf);
-            cost++;
+            c++;
             int bytes_to_copy = (num_bytes - bytes_read < MAXN) ?
                                 (num_bytes - bytes_read) : MAXN;
             memcpy(spec_idx->bitmaps[i].data + bytes_read, buf.tab, bytes_to_copy);
@@ -841,7 +801,7 @@ long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
         bytes_read = 0;
         while (bytes_read < num_bytes) {
             bit_TnOF_readBlock(T, block_num, &buf);
-            cost++;
+            c++;
             int bytes_to_copy = (num_bytes - bytes_read < MAXN) ?
                                 (num_bytes - bytes_read) : MAXN;
             memcpy(by_idx->bitmaps[i].data + bytes_read, buf.tab, bytes_to_copy);
@@ -853,7 +813,7 @@ long loadBitmapIndexesFromFiles(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
     // printf("Birth Year index loaded from BIRTH_YEAR.idx\n");
 
     // printf("All bitmap indexes loaded! Cost: %ld reads\n", cost);
-    return cost;
+    return c;
 }
 
 
