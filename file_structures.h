@@ -254,6 +254,7 @@ extern const char *fixed_speciality_1[4];
 extern const char *cs_speciality[5];
 extern const char *cs_speciality_1[5];
 extern const char *blood_types[9];
+extern const char *blood_types_1[9];
 
 int rand_between(int n, int m);
 void create_name(student *A, int type);

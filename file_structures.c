@@ -61,7 +61,11 @@ const char *cs_speciality_1[5] = {
 "SID"
 };
 
-const char *blood_types[9] = {
+const char *blood_types[9]={
+"", "O+", "A+", "B+", "O-","A-", "AB+", "B-", "AB-"
+};
+
+const char *blood_types_1[9] = {
     "", "o+","a+","b+","o-","a-","ab+","b-","ab-"
 };
 
@@ -367,7 +371,7 @@ Bitmap bitmapClone(const Bitmap *bm1) {
 int getBloodTypeIndex(const char *blood_type) {
     str_to_lower(blood_type);
     for (int i = 1; i <= 8; i++) {
-        if (strcmp(blood_type, blood_types[i]) == 0) {
+        if (strcmp(blood_type, blood_types_1[i]) == 0) {
             return i - 1;
         }
     }

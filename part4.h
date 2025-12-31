@@ -15,7 +15,7 @@ long query_4_4(LnOF_std *F);
 /**** ****************************************** ****/
 /**** Extra functions                            ****/
 /**** ****************************************** ****/
-void str_to_lower(char *s);
+void str_to_lower( char *s);
 int count_logical_ops(const char *input);
 Bitmap bitmap_from_condition(const char *cond);
 Bitmap getBitmap(char *s);

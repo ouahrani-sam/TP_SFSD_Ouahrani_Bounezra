@@ -7,7 +7,7 @@
 
 
 
-void str_to_lower(char *s) {
+void str_to_lower( char *s) {
     if (!s) return;
     for (int i = 0; s[i]; i++) {
         s[i] = tolower((unsigned char)s[i]);
@@ -76,9 +76,7 @@ Bitmap bitmap_from_condition(const char *cond) {
 Bitmap getBitmap(char *s) {
     Bitmap invalid = createBitmap(0);
     if (!s) return invalid;
-
     str_to_lower(s);
-
     int ops = count_logical_ops(s);
     if (ops == -1 || ops > 1) return invalid;
 
@@ -86,29 +84,25 @@ Bitmap getBitmap(char *s) {
     int not1 = 0, not2 = 0;
     char *op = NULL;
 
-    // ---- first condition ----
     if (strcmp(token, "not") == 0) {
         not1 = 1;
         token = strtok(NULL, " ");
         if (!token) return invalid;
     }
-
     Bitmap bm1 = bitmap_from_condition(token);
     if (!bm1.data) return invalid;
-
     if (not1) {
         Bitmap tmp = bitmapNOT(&bm1);
         freeBitmap(&bm1);
         bm1 = tmp;
     }
-
     if (ops == 0)
         return bm1;
     //op
     op = strtok(NULL, " ");
     if (!op) { freeBitmap(&bm1); return invalid; }
 
-    // ---- second condition ----
+    //2nd cond
     token = strtok(NULL, " ");
     if (!token) { freeBitmap(&bm1); return invalid; }
 
@@ -117,7 +111,6 @@ Bitmap getBitmap(char *s) {
         token = strtok(NULL, " ");
         if (!token) { freeBitmap(&bm1); return invalid; }
     }
-
     Bitmap bm2 = bitmap_from_condition(token);
     if (!bm2.data) { freeBitmap(&bm1); return invalid; }
 
@@ -126,7 +119,6 @@ Bitmap getBitmap(char *s) {
         freeBitmap(&bm2);
         bm2 = tmp;
     }
-
     //apply op
     Bitmap result;
     if (strcmp(op, "and") == 0)
@@ -205,7 +197,7 @@ long query_4_2(LnOF_std *F) {
         i = getSpecialityIndex(input);
     };
     Bitmap res = g_speciality_idx.bitmaps[i];
-    int j, check = 0, can_read = 1;
+    int j, check = 0;
     student temp;
     print_student_table_header();
     i = 0;
