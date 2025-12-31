@@ -4,6 +4,8 @@
 
 #include "file_structures.h"
 
+#include "part4.h"
+
 BloodTypeIndex g_blood_type_idx;
 ResidentIndex g_resident_idx;
 GenderIndex g_gender_idx;
@@ -27,7 +29,7 @@ const char *wilayas[59] = {
     "Djanet", "El M'Ghair", "El Meniaa"
 };
 
-const char *study_years[6] = { "", "1CP", "2CP", "1CS", "2CS", "3CS" };
+const char *study_years[6] = { "", "1cp", "2cp", "1cs", "2cs", "3cs" };
 
 const char *fixed_speciality[4] = {
     "",
@@ -44,8 +46,23 @@ const char *cs_speciality[5] = {
     "Intelligent Systems and Data (SID)",
 };
 
+const char *fixed_speciality_1[4] = {
+"",
+"IPC",
+"IPC",
+"CC"
+};
+
+const char *cs_speciality_1[5] = {
+"",
+"SIT",
+"SIQ",
+"SIL",
+"SID"
+};
+
 const char *blood_types[9] = {
-    "", "O+","A+","B+","O-","A-","AB+","B-","AB-"
+    "", "o+","a+","b+","o-","a-","ab+","b-","ab-"
 };
 
 /**** ****************************************** ****/
@@ -344,10 +361,11 @@ Bitmap bitmapClone(const Bitmap *bm1) {
 
 
 /**** ****************************************** ****/
-/**** The bitmap helper functions                ****/
+/**** The bitmap get-index functions                ****/
 /**** ****************************************** ****/
 
 int getBloodTypeIndex(const char *blood_type) {
+    str_to_lower(blood_type);
     for (int i = 1; i <= 8; i++) {
         if (strcmp(blood_type, blood_types[i]) == 0) {
             return i - 1;
@@ -357,6 +375,7 @@ int getBloodTypeIndex(const char *blood_type) {
 }
 
 int getYearStudyIndex(const char *year_study) {
+    str_to_lower(year_study);
     for (int i = 1; i <= 5; i++) {
         if (strcmp(year_study, study_years[i]) == 0) {
             return i - 1;
@@ -366,14 +385,15 @@ int getYearStudyIndex(const char *year_study) {
 }
 
 int getSpecialityIndex(const char *speciality) {
+    str_to_lower(speciality);
     for (int i = 1; i <= 3; i++) {
-        if (strcmp(speciality, fixed_speciality[i]) == 0) {
+        if (strcmp(speciality, fixed_speciality_1[i]) == 0) {
             if (i == 1 || i == 2) return 0;
             if (i == 3) return 1;
         }
     }
     for (int i = 1; i <= 4; i++) {
-        if (strcmp(speciality, cs_speciality[i]) == 0) {
+        if (strcmp(speciality, cs_speciality_1[i]) == 0) {
             return i + 1;
         }
     }
@@ -908,6 +928,32 @@ void LnOF_print_block(LnOF_std *F, long block_num) {
         printf("********************** END OF BLOCK %ld **********************\n", block_num);
     }
 }
+
+
+void print_student_table_header(void) {
+    printf("===============================================================================================================\n");
+    printf("| %-3s | %-3s | %-5s | %-10s | %-10s | %-10s | %-10s | %-3s | %-3s | %-3s | %-20s | %-3s |\n",
+           "Blk", "Pos", "ID", "LastName", "FirstName", "BirthDate",
+           "Wilaya", "G", "BT", "Yr", "Speciality", "Res");
+    printf("===============================================================================================================\n");
+}
+
+void display_student(student s, long block_num, long pos) {
+    printf("| %-3ld | %-3ld | %-5d | %-10.10s | %-10.10s | %-10.10s | %-10.10s | %-3s | %-3.3s | %-3.3s | %-20.20s | %-3s |\n",
+           block_num,                 // block number
+           pos,                       // position in block
+           s.student_id,
+           s.family_name,
+           s.first_name,
+           s.date_birth,
+           s.wilaya_birth,
+           (s.gender == 1 ? "M" : "F"),
+           s.blood_type,
+           s.year_study,
+           s.speciality,
+           (s.resident_uc ? "Yes" : "No"));
+}
+
 
 
 

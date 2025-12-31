@@ -117,14 +117,13 @@ typedef struct {
 
 // Resident Index (1 bitmap - OPTIMIZED)
 // bit=1 means resident, bit=0 means not resident
-// Use bitmapNOT() to get non-residents
 typedef struct {
     Bitmap resident;  // Single bitmap instead of two
 } ResidentIndex;
 
 // Gender Index (1 bitmap - OPTIMIZED)
-// bit=1 means male (gender=1), bit=0 means female (gender=2)
-// Use bitmapNOT() to get females
+// bit=1 means male (gender=1), bit=0 means female (gender=2), need a fucking getGenderIndex funcion later fuck tss
+// Use bitmapNOT() to get retards i mean females
 typedef struct {
     Bitmap male;  // Single bitmap: 1=male, 0=female
 } GenderIndex;
@@ -251,7 +250,9 @@ extern BirthYearIndex g_birth_year_idx;
 extern const char *wilayas[59];
 extern const char *study_years[6];
 extern const char *fixed_speciality[4];
+extern const char *fixed_speciality_1[4];
 extern const char *cs_speciality[5];
+extern const char *cs_speciality_1[5];
 extern const char *blood_types[9];
 
 int rand_between(int n, int m);
@@ -264,5 +265,7 @@ void create_date(student *A);
 /**** ******************************************  ****/
 
 void LnOF_print_block(LnOF_std *F, long block_num);
+void display_student(student s, long block_num, long pos);
+void print_student_table_header(void);
 
 #endif //FILE_STRUCTURES_H

@@ -1,5 +1,5 @@
 
-#include "part3.h"
+#include "part4.h"
 
 LnOF_blk *buf;
 
@@ -9,16 +9,9 @@ int main(void) {
     LnOF_std *F;
     idx_table T1;
     long C2= create_students_file(&F, &T1, "students_esi.bin",n);
-    printf("%ld\n",C2);
+    LnOF_print_block(F, C2);
     printf("\n\n\n");
-    LnOF_print_block(F,1);
-
-    for (int i=0; i< 5; i++) {
-        printf("%d      ",g_resident_idx.resident.data[i]);
-
-
+    for (int a = 0; a < 8; ++a) {
+        query_4_1(F);
     }
-
-    bit_TnOF *T;
-
 }
