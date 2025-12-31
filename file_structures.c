@@ -331,6 +331,17 @@ void freeBitmap(Bitmap *bm) {
     }
 }
 
+Bitmap bitmapClone(const Bitmap *bm1) {
+    if (!bm1 || !bm1->data) {
+        Bitmap invalid = { NULL, 0, 0 };
+        return invalid;
+    }
+    Bitmap result = createBitmap(bm1->num_students);
+    memcpy(result.data, bm1->data, bm1->num_bytes);
+    return result;
+}
+
+
 
 /**** ****************************************** ****/
 /**** The bitmap helper functions                ****/
@@ -419,6 +430,8 @@ void init_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
         by_idx->bitmaps[i] = createBitmap(num_students);
     }
 }
+
+
 
 void free_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                     GenderIndex *gen_idx, YearStudyIndex *ys_idx,

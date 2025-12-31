@@ -179,8 +179,9 @@ void clearBit(Bitmap *bm, int position);
 int getBit(Bitmap *bm, int position);
 Bitmap bitmapAND(Bitmap *bm1, Bitmap *bm2);
 Bitmap bitmapOR(Bitmap *bm1, Bitmap *bm2);
-Bitmap bitmapNOT(Bitmap *bm);  // NEW: For optimized single-bitmap indices
+Bitmap bitmapNOT(Bitmap *bm);
 void freeBitmap(Bitmap *bm);
+Bitmap bitmapClone(const Bitmap *bm1);
 
 // ============================================================================
 // HELPER FUNCTIONS TO MAP VALUES TO BITMAP INDICES

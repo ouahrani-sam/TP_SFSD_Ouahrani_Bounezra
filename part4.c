@@ -45,16 +45,95 @@ int count_logical_ops(const char *input) {
     else return 2; // more than one logical operator
 }
 
-Bitmap * getBitmap(char *s) {
-    if (!s) return NULL;
-    str_to_lower(s);
-    int ops = count_logical_ops(s);
-    if (ops == -1) return NULL;
-    if (ops == 0) {
+Bitmap bitmap_from_condition(const char *cond) {
+    if (!cond) return createBitmap(0); // invalid bitmap
+    if (strcmp(cond, "resident") == 0)
+        return bitmapClone(&g_resident_idx.resident);
+    if (strcmp(cond, "male") == 0)
+        return bitmapClone(&g_gender_idx.male);
+    if (strcmp(cond, "female") == 0)
+        return bitmapNOT(&g_gender_idx.male);\
 
+
+
+    int bt = getBloodTypeIndex(cond);
+    if (bt != -1)
+        return bitmapClone(&g_blood_type_idx.bitmaps[bt]);
+
+    int ys = getYearStudyIndex(cond);
+    if (ys != -1)
+        return bitmapClone(&g_year_study_idx.bitmaps[ys]);
+    int sp = getSpecialityIndex(cond);
+    if (sp != -1)
+        return bitmapClone(&g_speciality_idx.bitmaps[sp]);
+
+    return createBitmap(0); // invalid
+};
+
+Bitmap getBitmap(char *s) {
+    Bitmap invalid = createBitmap(0);
+    if (!s) return invalid;
+
+    str_to_lower(s);
+
+    int ops = count_logical_ops(s);
+    if (ops == -1 || ops > 1) return invalid;
+
+    char *token = strtok(s, " ");
+    int not1 = 0, not2 = 0;
+    char *op = NULL;
+
+    // ---- first condition ----
+    if (strcmp(token, "not") == 0) {
+        not1 = 1;
+        token = strtok(NULL, " ");
+        if (!token) return invalid;
     }
 
+    Bitmap bm1 = bitmap_from_condition(token);
+    if (!bm1.data) return invalid;
 
+    if (not1) {
+        Bitmap tmp = bitmapNOT(&bm1);
+        freeBitmap(&bm1);
+        bm1 = tmp;
+    }
 
+    if (ops == 0)
+        return bm1;
+    //op
+    op = strtok(NULL, " ");
+    if (!op) { freeBitmap(&bm1); return invalid; }
+
+    // ---- second condition ----
+    token = strtok(NULL, " ");
+    if (!token) { freeBitmap(&bm1); return invalid; }
+
+    if (strcmp(token, "not") == 0) {
+        not2 = 1;
+        token = strtok(NULL, " ");
+        if (!token) { freeBitmap(&bm1); return invalid; }
+    }
+
+    Bitmap bm2 = bitmap_from_condition(token);
+    if (!bm2.data) { freeBitmap(&bm1); return invalid; }
+
+    if (not2) {
+        Bitmap tmp = bitmapNOT(&bm2);
+        freeBitmap(&bm2);
+        bm2 = tmp;
+    }
+
+    //apply op
+    Bitmap result;
+    if (strcmp(op, "and") == 0)
+        result = bitmapAND(&bm1, &bm2);
+    else if (strcmp(op, "or") == 0)
+        result = bitmapOR(&bm1, &bm2);
+    else
+        result = invalid;
+    freeBitmap(&bm1);
+    freeBitmap(&bm2);
+    return result;
 }
 
