@@ -169,9 +169,9 @@ void bit_TnOF_writeBlock( bit_TnOF *T, long i, bit_blk *buf );
 void bit_TnOF_setHeader( bit_TnOF *T,char* hname, long val );
 long bit_TnOF_getHeader( bit_TnOF *T, char *hname );
 
-// ============================================================================
-// BASIC BITMAP OPERATIONS
-// ============================================================================
+/**** ****************************************** ****/
+/**** The bitmap sbasic ops       ****/
+/**** ****************************************** ****/
 
 Bitmap createBitmap(int num_students);
 void setBit(Bitmap *bm, int position);
@@ -183,9 +183,9 @@ Bitmap bitmapNOT(Bitmap *bm);
 void freeBitmap(Bitmap *bm);
 Bitmap bitmapClone(const Bitmap *bm1);
 
-// ============================================================================
-// HELPER FUNCTIONS TO MAP VALUES TO BITMAP INDICES
-// ============================================================================
+/**** ****************************************** ****/
+/**** The bitmap helpers       ****/
+/**** ****************************************** ****/
 
 int getBloodTypeIndex(const char *blood_type);
 int getYearStudyIndex(const char *year_study);
@@ -193,9 +193,10 @@ int getSpecialityIndex(const char *speciality);
 int getBirthYearIndex(int year);
 int extractYearFromDate(const char *date);
 
-// ============================================================================
-// INITIALIZE AND FREE ALL BITMAP INDEXES
-// ============================================================================
+
+/**** ****************************************** ****/
+/**** bitmap inits and freeing                   ****/
+/**** ****************************************** ****/
 
 void init_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                           GenderIndex *gen_idx, YearStudyIndex *ys_idx,
@@ -206,9 +207,10 @@ void free_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                     GenderIndex *gen_idx, YearStudyIndex *ys_idx,
                     SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
 
-// ============================================================================
-// UPDATE AND CLEAR BITMAPS FOR STUDENTS
-// ============================================================================
+
+/**** ****************************************** ****/
+/**** bitmap update and clear/set      ****/
+/**** ****************************************** ****/
 
 void update_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                              GenderIndex *gen_idx, YearStudyIndex *ys_idx,
@@ -220,9 +222,9 @@ void clear_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                             SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
                             student *s, int position);
 
-// ============================================================================
-// SAVE AND LOAD BITMAP INDEXES TO/FROM FILES
-// ============================================================================
+/**** ****************************************** ****/
+/**** save/load bitmaps       ****/
+/**** ****************************************** ****/
 
 long save_bitmaps_to_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                                GenderIndex *gen_idx, YearStudyIndex *ys_idx,
@@ -232,9 +234,8 @@ long load_bitmaps_from_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                                  GenderIndex *gen_idx, YearStudyIndex *ys_idx,
                                  SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
 
-// ============================================================================
-// GLOBAL BITMAP INDEXES
-// ============================================================================
+/**** The bitmap global indexess       ****/
+
 
 extern BloodTypeIndex g_blood_type_idx;
 extern ResidentIndex g_resident_idx;
