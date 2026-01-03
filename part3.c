@@ -42,7 +42,7 @@ long save_index_to_TOF(idx_table T1, idx_TOF **F) {
 }
 
 
-long load_idx_TOF_toindex(idx_TOF *F, idx_table *T1) {
+long load_TOF_to_index(idx_TOF *F, idx_table *T1) {
    // we can here just make sure that Fis non null before proceeding (no open_idx_TOF)
    long C32=0;
    long nrec=0;
@@ -101,7 +101,7 @@ long rech_idx(idx_table t, int key, long *i, long *j, long *pl) { // returns 0 i
    return -1;
 }
 
-
+// here must be valid choice for wilaya........(i tried biskraa** and it worked )
 long modify_student_info(LnOF_std *F, idx_table T1, int key, int choice) { //modifies anything about the student depending on choice
    long i = 0, j = 0, pl = 0;
    long a = rech_idx(T1,key,&i,&j,&pl);
@@ -207,4 +207,143 @@ long modify_student_info(LnOF_std *F, idx_table T1, int key, int choice) { //mod
    LnOF_writeBlock(F,i,&buf);
    C36++;
    return C36;
+} 
+
+long ins_student(LnOF_std *F, idx_table *T1, student s){   
+long i=0,j=0,pl=0;
+    if (rech_idx(*T1, s.student_id, &i,&j,&pl) == 0) return -1; // duplicate id
+long tail = getHeader(F,"tail");
+LnOF_blk buf;
+long C34 = 0;
+long block_num, offset;
+
+    if (tail <= 0) { //our file is empty so we allocate the first block
+        block_num = LnOF_allocBlock(F);
+        buf.tab[0] = s; buf.nb = 1; buf.next = -1;
+        LnOF_writeBlock(F, block_num, &buf); C34++;
+        setHeader(F,"head", block_num);
+        setHeader(F,"tail", block_num);
+        offset = 0; // position in block
+    } else {
+        LnOF_readBlock(F, tail, &buf);
+        if (buf.nb < MAXTAB) {
+            offset = buf.nb; // next free position in block
+            buf.tab[offset] = s;
+            buf.nb++;
+            LnOF_writeBlock(F, tail, &buf); C34++;
+            block_num = tail;
+        } else { // allocate new block
+            long nb = LnOF_allocBlock(F);
+            LnOF_blk nb_buf; 
+            nb_buf.tab[0] = s; 
+            nb_buf.nb = 1; 
+            nb_buf.next = -1;
+            LnOF_writeBlock(F, nb, &nb_buf); C34++; // write the new block as a new tail
+            buf.next = nb; LnOF_writeBlock(F, tail, &buf); C34++; // update the tail next
+            setHeader(F,"tail", nb);
+            block_num = nb; offset = 0;
+        }
+    }
+
+    // insert into index at position pl
+   idx e = { .key = s.student_id, .block = (int)block_num, .offset = (int)offset };
+    idx *p = realloc(T1->tab, sizeof(idx) * (T1->sz + 1)); //we add one more entry
+    if (!p) return -1; // mem error
+   T1->tab = p;
+    if (pl < T1->sz) memmove(&T1->tab[pl+1], &T1->tab[pl], sizeof(idx) * (T1->sz - pl)); //memove does the shifting 
+   T1->tab[pl] = e;
+   T1->sz++;
+
+    // update bitmaps 
+   insert_bitmaps_student(&s);
+
+   return C34;
+} 
+
+
+
+long del_student(LnOF_std *F, idx_table *T1, int key) {
+    long blkD=0, offD=0, plD=0;
+    if (rech_idx(*T1, key, &blkD, &offD, &plD) == -1) return -1; // not found
+
+    long tail = getHeader(F, "tail");
+    if (tail <= 0) return -1;
+
+    long C35 = 0;
+    // read tail block
+    LnOF_blk tailBuf;
+    LnOF_readBlock(F, tail, &tailBuf); C35++;   
+    if (tailBuf.nb <= 0) return -1;
+
+    long last_off = tailBuf.nb - 1;
+    long blkL = tail;
+    // read block of record to delete
+    LnOF_blk bufD;
+    LnOF_readBlock(F, blkD, &bufD); C35++;       
+
+    int posD = (int)((blkD - 1) * MAXTAB + offD);
+    int posL = (int)((blkL - 1) * MAXTAB + last_off);
+
+    // if the  target is the last record 
+    if (blkD == blkL && offD == last_off) {
+        student s_del = bufD.tab[offD];
+        clear_bitmaps_student(&g_blood_type_idx, &g_resident_idx, &g_gender_idx,
+                              &g_year_study_idx, &g_speciality_idx, &g_birth_year_idx,
+                              &s_del, posD);
+
+        tailBuf.nb--;
+        if (tailBuf.nb == 0) {
+            LnOF_freeBlock(F, blkL);    
+        } else { 
+            // we update the tail block
+            LnOF_writeBlock(F, blkL, &tailBuf); C35++;
+        }
+          // remove from index
+        if (plD < T1->sz - 1)
+            memmove(&T1->tab[plD], &T1->tab[plD+1], sizeof(idx) * (T1->sz - plD - 1));
+        T1->sz--;
+
+        shrink_bitmaps_student();
+        return C35;
+    }
+
+    // if not we  swap last into deleted stdent position
+    student s_last = tailBuf.tab[last_off];
+    student s_del = bufD.tab[offD];
+
+    bufD.tab[offD] = s_last;
+    LnOF_writeBlock(F, blkD, &bufD); C35++;
+
+    tailBuf.nb--;
+    if (tailBuf.nb == 0) {
+        LnOF_freeBlock(F, blkL);     
+    } else {
+        LnOF_writeBlock(F, blkL, &tailBuf); C35++;
+    }
+     // update index for moved student
+    long btmp, otmp, plLast;
+    if (rech_idx(*T1, s_last.student_id, &btmp, &otmp, &plLast) == 0) {
+        // update block and offset
+        T1->tab[plLast].block = (int)blkD;  
+        T1->tab[plLast].offset = (int)offD;
+    }  
+
+    // remove deleted student from index
+    if (plD < T1->sz - 1)
+        memmove(&T1->tab[plD], &T1->tab[plD+1], sizeof(idx) * (T1->sz - plD - 1));
+    T1->sz--;
+   // we clear the bitmaps for deleted student and update for moved student
+    clear_bitmaps_student(&g_blood_type_idx, &g_resident_idx, &g_gender_idx,
+                          &g_year_study_idx, &g_speciality_idx, &g_birth_year_idx,
+                          &s_del, posD);
+    clear_bitmaps_student(&g_blood_type_idx, &g_resident_idx, &g_gender_idx,
+                          &g_year_study_idx, &g_speciality_idx, &g_birth_year_idx,
+                          &s_last, posL);
+    update_bitmaps_student(&g_blood_type_idx, &g_resident_idx, &g_gender_idx,
+                           &g_year_study_idx, &g_speciality_idx, &g_birth_year_idx,
+                           &s_last, posD);
+
+    shrink_bitmaps_student();
+
+    return C35;
 }

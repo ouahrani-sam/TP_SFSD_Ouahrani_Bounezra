@@ -181,6 +181,8 @@ Bitmap bitmapOR(Bitmap *bm1, Bitmap *bm2);
 Bitmap bitmapNOT(Bitmap *bm);
 void freeBitmap(Bitmap *bm);
 Bitmap bitmapClone(const Bitmap *bm1);
+void growBitmap(Bitmap *bm); 
+void shrinkBitmap(Bitmap *bm);
 
 /**** ****************************************** ****/
 /**** The bitmap helpers       ****/
@@ -221,6 +223,10 @@ void clear_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                             SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
                             student *s, int position);
 
+void grow_bitmaps_student(void);
+void insert_bitmaps_student(student *s);
+void shrink_bitmaps_student(void);
+                        
 /**** ****************************************** ****/
 /**** save/load bitmaps       ****/
 /**** ****************************************** ****/

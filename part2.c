@@ -75,7 +75,6 @@ long create_students_file(LnOF_std **F, idx_table *t1, const char *filename, con
         t1->tab[j].block = (off == 0) ? i-1 : i;
         t1->tab[j].offset = (off == 0) ? MAXTAB-1 : off - 1;
         t1->sz++;
-
         // update bitmaps for student (position = j)
         update_bitmaps_student(&g_blood_type_idx, &g_resident_idx,&g_gender_idx,
                                 &g_year_study_idx, &g_speciality_idx,

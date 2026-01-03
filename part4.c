@@ -242,7 +242,7 @@ long query_4_3(LnOF_std *F) {
         printf("Please enter the second year: ");
         scanf("%d", &yr2);
         i1 = getBirthYearIndex(yr1);
-         i2 = getBirthYearIndex(yr2);
+        i2 = getBirthYearIndex(yr2);
 
         if (i1 == -1 || i2 == -1) {
             printf("Invalid year(s) entered. Please try again.\n\n");

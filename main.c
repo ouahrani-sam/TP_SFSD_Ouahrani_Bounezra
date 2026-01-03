@@ -1,17 +1,48 @@
-
-#include "part4.h"
-
-LnOF_blk *buf;
+#include "menu.h"
 
 int main(void) {
     srand(time(NULL));
-    long n=40;
-    LnOF_std *F;
-    idx_table T1;
-    long C2= create_students_file(&F, &T1, "students_esi.bin",n);
-    LnOF_print_block(F, C2);
-    printf("\n\n\n");
-    for (int a = 0; a < 8; ++a) {
-        query_4_1(F);
-    }
+    
+    welcome();
+    
+    LnOF_std *F = NULL;
+    idx_table T1 = {NULL, 0};
+    
+    int choice = 1;
+    
+    do {
+        clearScreen();
+        displayMainMenu(choice);
+        int arrow = getMenuChoice();
+        
+        if (arrow == -1 && choice > 1) choice--;
+        else if (arrow == 1 && choice < 5) choice++;
+        else if (arrow == 2 || choice == 5) {
+            yellow();
+            printf("\n\nAre you sure you want to exit? (1=Yes, other=No): ");
+            int confirm;
+            scanf("%d", &confirm);
+            if (confirm == 1) {
+                if (F) LnOF_close(F);
+                if (T1.tab) free(T1.tab);
+                free_bitmaps(&g_blood_type_idx, &g_resident_idx, &g_gender_idx,
+                            &g_year_study_idx, &g_speciality_idx, &g_birth_year_idx);
+                green();
+                printf("\nThank you for using the system!\n");
+                white();
+                return 0;
+            }
+        }
+        else if (arrow == 0) {
+            switch (choice) {
+                case 1: handlePart2(&F, &T1); break;
+                case 2: handlePart3(&F, &T1); break;
+                case 3: handlePart4(F); break;
+                case 4: handleUtility(F); break;
+                case 5: break;
+            }
+        }
+    } while (1);
+    
+    return 0;
 }

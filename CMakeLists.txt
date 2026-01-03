@@ -12,4 +12,6 @@ add_executable(TP_OUAHRANI_BOUNEZRA main.c
         part3.h
         part4.c
         part4.h
+        menu.c
+        menu.h
 )
