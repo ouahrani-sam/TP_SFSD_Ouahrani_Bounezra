@@ -42,7 +42,7 @@ long save_index_to_TOF(idx_table T1, idx_TOF **F) {
 }
 
 
-long load_idx_TOF_toindex(idx_TOF *F, idx_table *T1) {
+long load_TOF_to_index(idx_TOF *F, idx_table *T1) {
    // we can here just make sure that Fis non null before proceeding (no open_idx_TOF)
    long C32=0;
    long nrec=0;
@@ -217,7 +217,7 @@ LnOF_blk buf;
 long C34 = 0;
 long block_num, offset;
 
-    if (tail <= 0) { //oour file is empty so we allocate the first block 
+    if (tail <= 0) { //our file is empty so we allocate the first block
         block_num = LnOF_allocBlock(F);
         buf.tab[0] = s; buf.nb = 1; buf.next = -1;
         LnOF_writeBlock(F, block_num, &buf); C34++;

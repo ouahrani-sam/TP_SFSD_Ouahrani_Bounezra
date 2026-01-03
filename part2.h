@@ -7,6 +7,6 @@
 
 #include "file_structures.h"
 
-long create_students_file(LnOF_std **F, idx_table *t1, const char *filename, long n);
+long create_students_file(LnOF_std **F, idx_table *t1, const char *filename, long n);//returns cost of blocks
 
 #endif //PART2_H
