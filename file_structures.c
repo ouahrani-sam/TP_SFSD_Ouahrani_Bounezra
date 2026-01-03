@@ -311,7 +311,8 @@ int getBit(Bitmap *bm, int position) {
     int byte_index = position / 8;
     int bit_offset = position % 8;
     return (bm->data[byte_index] >> (7 - bit_offset)) & 1;
-}
+} 
+
 
 Bitmap bitmapAND(Bitmap *bm1, Bitmap *bm2) {
     if (bm1->num_students != bm2->num_students) {
@@ -361,6 +362,40 @@ Bitmap bitmapClone(const Bitmap *bm1) {
     memcpy(result.data, bm1->data, bm1->num_bytes);
     return result;
 }
+
+void growBitmap(Bitmap *bm) {
+    int old_b= bm->num_bytes; // we get the number of bytes before adding the student number 
+    bm->num_students += 1;
+    int new_b = (bm->num_students + 7) / 8;
+    if (new_b != old_b) {
+        unsigned char *p = realloc(bm->data, new_b);
+        if (!p) { printf("ERROR: realloc failed\n"); exit(1); }
+        bm->data = p;
+        for (int k = old_b; k < new_b; k++) bm->data[k] = 0;// we set the new added byte to zero 
+        bm->num_bytes = new_b;
+    }
+}  
+ 
+void shrinkBitmap(Bitmap *bm) {
+    if (bm->num_students <= 0) return;
+    // We assume the bit for the last student was already cleared
+    bm->num_students -= 1;
+    int old_bytes = bm->num_bytes;
+    int new_bytes = (bm->num_students + 7) / 8;
+    if (new_bytes < old_bytes) {
+        if (new_bytes > 0) {
+            unsigned char *p = (unsigned char *)realloc(bm->data, new_bytes);
+            if (!p) { fprintf(stderr, "ERROR: realloc failed\n"); exit(1); }
+            bm->data = p;
+        } else {
+            free(bm->data);
+            bm->data = NULL;
+        }
+        bm->num_bytes = new_bytes;
+    }
+}
+
+
 
 
 
@@ -551,8 +586,34 @@ void clear_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
     if (by_index != -1) {
         clearBit(&(by_idx->bitmaps[by_index]), position);
     }
+}  
+
+void grow_bitmaps_student(void) {    // for all the bitmaps 
+    for (int i = 0; i < 8; i++) growBitmap(&g_blood_type_idx.bitmaps[i]);
+    growBitmap(&g_resident_idx.resident);
+    growBitmap(&g_gender_idx.male);
+    for (int i = 0; i < 5; i++) growBitmap(&g_year_study_idx.bitmaps[i]);
+    for (int i = 0; i < 6; i++) growBitmap(&g_speciality_idx.bitmaps[i]);
+    for (int i = 0; i < 6; i++) growBitmap(&g_birth_year_idx.bitmaps[i]);
 }
 
+void insert_bitmaps_student(student *s) {
+    grow_bitmaps_student();
+    int pos = g_blood_type_idx.bitmaps[0].num_students - 1; // last position
+    update_bitmaps_student(&g_blood_type_idx, &g_resident_idx, &g_gender_idx,
+                            &g_year_study_idx, &g_speciality_idx, &g_birth_year_idx,
+                            s, pos);
+}
+
+
+void shrink_bitmaps_student(void) {
+    for (int i = 0; i < 8; i++) shrinkBitmap(&g_blood_type_idx.bitmaps[i]);
+    shrinkBitmap(&g_resident_idx.resident);
+    shrinkBitmap(&g_gender_idx.male);
+    for (int i = 0; i < 5; i++) shrinkBitmap(&g_year_study_idx.bitmaps[i]);
+    for (int i = 0; i < 6; i++) shrinkBitmap(&g_speciality_idx.bitmaps[i]);
+    for (int i = 0; i < 6; i++) shrinkBitmap(&g_birth_year_idx.bitmaps[i]);
+}
 
 /**** ****************************************** ****/
 /**** saving bitmaps to files               ****/
