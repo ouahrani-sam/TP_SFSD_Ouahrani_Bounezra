@@ -1,6 +1,7 @@
 
 #include "part4.h"
-#include "part3.h" 
+#include "part3.h"  
+#include "part5.h"
 //#include "part2.h"
 LnOF_blk *buf;
 
@@ -100,5 +101,21 @@ if (T1.sz > 2) {
 }
 
 
-    
+
+    //--- Create and inspect STUDENTS_CP.BIN  --- 
+    printf("\n--- Creating STUDENTS_CP.BIN (1CP & 2CP) ---\n"); 
+    long C5 = create_cp_file(F, &T1, "students_cp.bin");
+    printf("create_cp_file returned C5 = %ld\n", C5);
+
+    // Open the new LOF file and print its first block 
+    Lof_std *cpF;
+    Lof_open(&cpF, "students_cp.bin", 'E');
+
+    printf("\n---blocks of STUDENTS_CP.BIN ---\n"); 
+    int i =0; 
+    for(i=1; i<=cpF->h.nblk; i++) Lof_print_block(cpF, i);
+
+    Lof_close(cpF);
+
+return 0; 
 } 

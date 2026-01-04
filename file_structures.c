@@ -914,6 +914,52 @@ long load_bitmaps_from_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx, Gen
     return c;
 }
 
+/**** ****************************************** ****/
+/**** The LOF abstract machines               ****/
+/**** ****************************************** ****/
+
+void Lof_open(Lof_std **F, const char *fname, char mode) {
+    *F = malloc(sizeof(Lof_std));
+    if (mode == 'E' || mode == 'e') {
+        (*F)->f = fopen(fname, "rb+");
+        if ((*F)->f == NULL) {
+            perror("Lof_open");
+            exit(EXIT_FAILURE);
+        }
+        fread(&((*F)->h), sizeof(lof_hdr), 1, (*F)->f);
+    } else { // 'N' -> new file
+        (*F)->f = fopen(fname, "wb+");
+        if ((*F)->f == NULL) {
+            perror("Lof_open");
+            exit(EXIT_FAILURE);
+        }
+        (*F)->h.nblk = 0;
+        fwrite(&((*F)->h), sizeof(lof_hdr), 1, (*F)->f);
+    }
+}
+
+void Lof_close(Lof_std *F) {
+    fseek(F->f, 0L, SEEK_SET);
+    fwrite(&(F->h), sizeof(lof_hdr), 1, F->f);
+    fclose(F->f);
+    free(F);
+}
+
+void Lof_readBlock(Lof_std *F, long i, lof_blk *buf) {
+    fseek(F->f, sizeof(lof_hdr) + (i - 1) * sizeof(lof_blk), SEEK_SET);
+    fread(buf, sizeof(lof_blk), 1, F->f);
+}
+
+void Lof_writeBlock(Lof_std *F, long i, lof_blk *buf) {
+    fseek(F->f, sizeof(lof_hdr) + (i - 1) * sizeof(lof_blk), SEEK_SET);
+    fwrite(buf, sizeof(lof_blk), 1, F->f);
+}
+
+long Lof_allocBlock(Lof_std *F) {
+    long i = F->h.nblk + 1;
+    F->h.nblk++;
+    return i;
+}
 
 
 /**** ******************************************  ****/
@@ -1020,5 +1066,13 @@ void display_student(student s, long block_num, long pos) {
 }
 
 
-
+void Lof_print_block(Lof_std *F, long block_num) {
+    lof_blk buf;
+    Lof_readBlock(F, block_num, &buf);
+    printf("\n--- LOF Block %ld (nb=%ld) ---\n", block_num, buf.nb);
+    print_student_table_header();
+    for (long i = 0; i < buf.nb; i++) {
+        display_student(buf.tab[i], block_num, i);
+    }
+}
 

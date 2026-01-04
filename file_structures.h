@@ -265,7 +265,33 @@ extern const char *blood_types_1[9];
 int rand_between(int n, int m);
 void create_name(student *A, int type);
 int days_in_month(int m, int y);
-void create_date(student *A);
+void create_date(student *A); 
+
+/**** ****************************************** ****/
+/**** The LOF (sorted) file structures        ****/
+/**** ****************************************** ****/
+
+typedef struct lof_blk_ {
+    student tab[MAXTAB];
+    long nb;      // number of records in this block
+} lof_blk;
+
+typedef struct lof_hdr_ {
+    long nblk;    // number of blocks in file
+} lof_hdr;
+
+typedef struct Lof_ {
+    FILE *f;
+    lof_hdr h;
+} Lof_std;
+
+/****   LOF abstract machine   ****/
+void Lof_open(Lof_std **F, const char *fname, char mode);
+void Lof_close(Lof_std *F);
+void Lof_readBlock(Lof_std *F, long i, lof_blk *buf);
+void Lof_writeBlock(Lof_std *F, long i, lof_blk *buf);
+long Lof_allocBlock(Lof_std *F);
+
 
 /**** ******************************************  ****/
 /**** Print and style functions                   ****/
@@ -274,5 +300,6 @@ void create_date(student *A);
 void LnOF_print_block(LnOF_std *F, long block_num);
 void display_student(student s, long block_num, long pos);
 void print_student_table_header(void);
+void Lof_print_block(Lof_std *F, long block_num);
 
 #endif //FILE_STRUCTURES_H
