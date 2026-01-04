@@ -2,19 +2,19 @@
 
 int main(void) {
     srand(time(NULL));
-    
+
     welcome();
-    
+
     LnOF_std *F = NULL;
     idx_table T1 = {NULL, 0};
-    
+
     int choice = 1;
-    
+
     do {
         clearScreen();
         displayMainMenu(choice);
         int arrow = getMenuChoice();
-        
+
         if (arrow == -1 && choice > 1) choice--;
         else if (arrow == 1 && choice < 5) choice++;
         else if (arrow == 2 || choice == 5) {
@@ -43,6 +43,6 @@ int main(void) {
             }
         }
     } while (1);
-    
+
     return 0;
 }

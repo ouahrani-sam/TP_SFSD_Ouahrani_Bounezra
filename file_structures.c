@@ -48,17 +48,17 @@ const char *cs_speciality[5] = {
 
 const char *fixed_speciality_1[4] = {
 "",
-"IPC",
-"IPC",
-"CC"
+"ipc",
+"pc",
+"cc"
 };
 
 const char *cs_speciality_1[5] = {
 "",
-"SIT",
-"SIQ",
-"SIL",
-"SID"
+"sit",
+"siq",
+"sil",
+"sid"
 };
 
 const char *blood_types[9]={
@@ -315,6 +315,10 @@ int getBit(Bitmap *bm, int position) {
 
 
 Bitmap bitmapAND(Bitmap *bm1, Bitmap *bm2) {
+    if (!bm1 || !bm2) {
+        printf("ERROR: Bitmap pointer is NULL!\n");
+        exit(1);
+    }
     if (bm1->num_students != bm2->num_students) {
         printf("ERROR: Bitmaps must have same size for AND operation!\n");
         exit(1);
@@ -326,7 +330,12 @@ Bitmap bitmapAND(Bitmap *bm1, Bitmap *bm2) {
     return result;
 }
 
+
 Bitmap bitmapOR(Bitmap *bm1, Bitmap *bm2) {
+    if (!bm1 || !bm2) {
+        printf("ERROR: Bitmap pointer is NULL!\n");
+        exit(1);
+    }
     if (bm1->num_students != bm2->num_students) {
         printf("ERROR: Bitmaps must have same size for OR operation!\n");
         exit(1);
@@ -338,13 +347,26 @@ Bitmap bitmapOR(Bitmap *bm1, Bitmap *bm2) {
     return result;
 }
 
+
 Bitmap bitmapNOT(Bitmap *bm) {
+    if (!bm) {
+        printf("ERROR: Bitmap pointer is NULL!\n");
+        exit(1);
+    }
     Bitmap result = createBitmap(bm->num_students);
+
     for (int i = 0; i < bm->num_bytes; i++) {
         result.data[i] = ~(bm->data[i]);
     }
+    /* Mask unused bits in the last byte (important!) */
+    int extra_bits = bm->num_bytes * 8 - bm->num_students;
+    if (extra_bits > 0) {
+        unsigned char mask = 0xFF >> extra_bits;
+        result.data[bm->num_bytes - 1] &= mask;
+    }
     return result;
 }
+
 
 void freeBitmap(Bitmap *bm) {
     if (bm->data != NULL) {
@@ -402,57 +424,92 @@ void shrinkBitmap(Bitmap *bm) {
 /**** ****************************************** ****/
 /**** The bitmap get-index functions                ****/
 /**** ****************************************** ****/
-
 int getBloodTypeIndex(const char *blood_type) {
-    str_to_lower(blood_type);
-    for (int i = 1; i <= 8; i++) {
-        if (strcmp(blood_type, blood_types_1[i]) == 0) {
-            return i - 1;
+    char tmp[8];
+    strncpy(tmp, blood_type, sizeof(tmp) - 1);
+    tmp[sizeof(tmp) - 1] = '\0';
+    str_to_lower(tmp);
+
+    for (int i = 1; i <= 8; i++) {  // blood_types_1[1..8]
+        if (strcmp(tmp, blood_types_1[i]) == 0) {
+            return i - 1;  // matches BloodTypeIndex.bitmaps[0..7]
         }
     }
     return -1;
 }
+
+
 
 int getYearStudyIndex(const char *year_study) {
-    str_to_lower(year_study);
-    for (int i = 1; i <= 5; i++) {
-        if (strcmp(year_study, study_years[i]) == 0) {
-            return i - 1;
+    char tmp[16];
+    strncpy(tmp, year_study, sizeof(tmp) - 1);
+    tmp[sizeof(tmp) - 1] = '\0';
+    str_to_lower(tmp);
+
+    for (int i = 1; i <= 5; i++) {  // study_years[1..5]
+        if (strcmp(tmp, study_years[i]) == 0) {
+            return i - 1;  // matches YearStudyIndex.bitmaps[0..4]
         }
     }
     return -1;
 }
 
+
 int getSpecialityIndex(const char *speciality) {
-    str_to_lower(speciality);
+    char tmp[50];
+    strncpy(tmp, speciality, sizeof(tmp) - 1);
+    tmp[sizeof(tmp) - 1] = '\0';
+    // Fixed specialities: ipc + pc -> bitmap 0, cc -> bitmap 1
     for (int i = 1; i <= 3; i++) {
-        if (strcmp(speciality, fixed_speciality_1[i]) == 0) {
-            if (i == 1 || i == 2) return 0;
-            if (i == 3) return 1;
+        if (strcmp(tmp, fixed_speciality[i]) == 0) {
+            if (i == 1 || i == 2) return 0;  // ipc or pc
+            if (i == 3) return 1;            // cc
         }
     }
+
+    // CS specialities: bitmap 2..5
     for (int i = 1; i <= 4; i++) {
-        if (strcmp(speciality, cs_speciality_1[i]) == 0) {
-            return i + 1;
+        if (strcmp(tmp, cs_speciality[i]) == 0)
+            return i + 1;  // bitmap 2..5
+    }
+    return -1;
+}
+int getSpeciality_input(const char *speciality) {
+    char tmp[32];
+    strncpy(tmp, speciality, sizeof(tmp) - 1);
+    tmp[sizeof(tmp) - 1] = '\0';
+    str_to_lower(tmp);
+    // Fixed specialities: ipc + pc -> bitmap 0, cc -> bitmap 1
+    for (int i = 1; i <= 3; i++) {
+        if (strcmp(tmp, fixed_speciality_1[i]) == 0) {
+            if (i == 1 || i == 2) return 0;  // ipc or pc
+            if (i == 3) return 1;            // cc
         }
+    }
+    // CS specialities: bitmap 2..5
+    for (int i = 1; i <= 4; i++) {
+        if (strcmp(tmp, cs_speciality_1[i]) == 0)
+            return i + 1;  // bitmap 2..5
     }
     return -1;
 }
 
 int getBirthYearIndex(int year) {
-    if (year >= 2003 && year <= 2008) {
-        return year - 2003;
-    }
+    if (year >= 2003 && year <= 2008)
+        return year - 2003;  // bitmap 0..5
     return -1;
 }
 
 int extractYearFromDate(const char *date) {
-    if (date == NULL || strlen(date) < 4) return -1;
+    if (!date || strlen(date) < 4) return -1;
     char year_str[5];
     strncpy(year_str, date, 4);
     year_str[4] = '\0';
-    return atoi(year_str);
+    int y = atoi(year_str);
+    if (y < 2000) return -1;  // safety check
+    return y;
 }
+
 
 
 /**** ****************************************** ****/
@@ -1017,6 +1074,21 @@ void display_student(student s, long block_num, long pos) {
            s.year_study,
            s.speciality,
            (s.resident_uc ? "Yes" : "No"));
+}
+
+
+void printBitmap(const Bitmap *bm, const char *name) {
+    if (!bm || !bm->data) return;
+    printf("Bitmap: %s (num_students=%d, num_bytes=%d)\n", name, bm->num_students, bm->num_bytes);
+    for (int i = 0; i < bm->num_bytes; i++) {
+        for (int bit = 0; bit < 8; bit++) {
+            int pos = i * 8 + bit;
+            if (pos >= bm->num_students) break;
+            printf("%d", getBit(bm, pos));
+        }
+        printf(" ");  // space between bytes
+    }
+    printf("\n\n");
 }
 
 

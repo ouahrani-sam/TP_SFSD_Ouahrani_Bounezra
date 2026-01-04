@@ -4,7 +4,6 @@
 
 #include "menu.h"
 
-
 void clearScreen(void) { system("cls"); }
 
 void green(void) {
@@ -61,17 +60,23 @@ int getMenuChoice(void) {
 
 void welcome(void) {
     system("chcp 65001 > nul");
-    cyan();
     printf("\n\n");
+    green();
     printf("\t\t╔═══════════════════════════════════════════════════════════════╗\n");
+    red();
     printf("\t\t║                                                               ║\n");
+    green();
     printf("\t\t║         STUDENT FILE MANAGEMENT SYSTEM - ESI                  ║\n");
+    red();
     printf("\t\t║                                                               ║\n");
-    printf("\t\t║              LOF File Structure with Bitmap Indexes           ║\n");
+    green();
+    printf("\t\t║              LnOF File Structure with Bitmap Indexes          ║\n");
+    red();
     printf("\t\t║                                                               ║\n");
+    green();
     printf("\t\t╚═══════════════════════════════════════════════════════════════╝\n");
     white();
-    printf("\n\t\t\t  Made by: [Your Name] - Group [X]\n");
+    printf("\n\t\t\t  Made by: Ouahrani Mustapha and Bounezra Iyad, Group 4\n");
     printf("\t\t\t  Academic Year: 2025/2026\n\n");
     gray();
     printf("\t\t\t  Press ENTER to continue...");
@@ -80,7 +85,7 @@ void welcome(void) {
 }
 
 void displayMainMenu(int h) {
-    cyan();
+    green();
     printf("\n╔════════════════════════════════════════════════════════════╗\n");
     printf("║          STUDENT FILE MANAGEMENT - MAIN MENU               ║\n");
     printf("╚════════════════════════════════════════════════════════════╝\n\n");
@@ -103,7 +108,7 @@ void displayMainMenu(int h) {
 }
 
 void displayPart2Menu(int h) {
-    cyan();
+    green();
     printf("\n╔════════════════════════════════════════════════════════════╗\n");
     printf("║             PART 2: FILE CREATION & LOADING                ║\n");
     printf("╚════════════════════════════════════════════════════════════╝\n\n");
@@ -128,7 +133,7 @@ void displayPart2Menu(int h) {
 }
 
 void displayPart3Menu(int h) {
-    cyan();
+    green();
     printf("\n╔════════════════════════════════════════════════════════════╗\n");
     printf("║           PART 3: STUDENT OPERATIONS                       ║\n");
     printf("╚════════════════════════════════════════════════════════════╝\n\n");
@@ -151,7 +156,7 @@ void displayPart3Menu(int h) {
 }
 
 void displayPart4Menu(int h) {
-    cyan();
+    green();
     printf("\n╔════════════════════════════════════════════════════════════╗\n");
     printf("║           PART 4: BITMAP QUERIES                           ║\n");
     printf("╚════════════════════════════════════════════════════════════╝\n\n");
@@ -174,7 +179,7 @@ void displayPart4Menu(int h) {
 }
 
 void displayUtilityMenu(int h) {
-    cyan();
+    green();
     printf("\n╔════════════════════════════════════════════════════════════╗\n");
     printf("║         PART 5 & 6: UTILITY FUNCTIONS                      ║\n");
     printf("╚════════════════════════════════════════════════════════════╝\n\n");
@@ -495,4 +500,3 @@ void handleUtility(LnOF_std *F) {
         }
     } while (1);
 }
-

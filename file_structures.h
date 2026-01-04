@@ -191,6 +191,7 @@ void shrinkBitmap(Bitmap *bm);
 int getBloodTypeIndex(const char *blood_type);
 int getYearStudyIndex(const char *year_study);
 int getSpecialityIndex(const char *speciality);
+int getSpeciality_input(const char *speciality);
 int getBirthYearIndex(int year);
 int extractYearFromDate(const char *date);
 
@@ -240,8 +241,6 @@ long load_bitmaps_from_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                                  SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
 
 /**** The bitmap global indexess       ****/
-
-
 extern BloodTypeIndex g_blood_type_idx;
 extern ResidentIndex g_resident_idx;
 extern GenderIndex g_gender_idx;
@@ -274,5 +273,6 @@ void create_date(student *A);
 void LnOF_print_block(LnOF_std *F, long block_num);
 void display_student(student s, long block_num, long pos);
 void print_student_table_header(void);
+void printBitmap(const Bitmap *bm,const char *name);
 
 #endif //FILE_STRUCTURES_H
