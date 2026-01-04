@@ -90,8 +90,9 @@ long create_students_file(LnOF_std **F, idx_table *t1, const char *filename, con
     else i--;
 
     setHeader(*F, "head", 1);
-    setHeader(*F, "tail", i);
-
+    setHeader(*F, "tail", i); 
+    setHeader(*F, "nblk", i);
+      printf("DEBUG after creation: head=%ld tail=%ld nblk=%ld\n", getHeader(*F, "head"), getHeader(*F, "tail"), getHeader(*F, "nblk"));
     printf("\n========================================\n");
     printf("File creation completed!\n");
     printf("Total students: %ld\n", n);

@@ -242,6 +242,8 @@ long block_num, offset;
             buf.next = nb; LnOF_writeBlock(F, tail, &buf); C34++; // update the tail next
             setHeader(F,"tail", nb);
             block_num = nb; offset = 0;
+            printf("DEBUG after insert: head=%ld tail=%ld nblk=%ld\n", getHeader(F, "head"), getHeader(F, "tail"), getHeader(F, "nblk"));
+
         }
     }
 

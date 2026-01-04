@@ -139,7 +139,7 @@ void LnOF_freeBlock(LnOF_std *F, long i){
     if (i>1) {
         LnOF_readBlock(F,i-1,&buf);
         buf.next=-1;
-        LnOF_writeBlock(F,i,&buf);
+        LnOF_writeBlock(F,i-1,&buf);  // fixed this bug
         setHeader(F,"tail",i-1);
         setHeader(F,"nblk",i-1);
     }

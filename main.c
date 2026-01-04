@@ -7,7 +7,7 @@ LnOF_blk *buf;
 
 int main(void) {
     srand(time(NULL));
-    long n=100;
+    long n=1000;
     LnOF_std *F;
     idx_table T1;
     long C2= create_students_file(&F, &T1, "students_esi.bin",n);
