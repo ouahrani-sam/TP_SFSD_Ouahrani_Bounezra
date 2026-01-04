@@ -76,140 +76,141 @@ void welcome(void) {
     green();
     printf("\t\t╚═══════════════════════════════════════════════════════════════╝\n");
     white();
-    printf("\n\t\t\t  Made by: Ouahrani Mustapha and Bounezra Iyad, Group 4\n");
-    printf("\t\t\t  Academic Year: 2025/2026\n\n");
+    printf("\n\t\t\t\t  Made by: Ouahrani Mustapha and Bounezra Iyad, Group 4\n");
+    printf("\t\t\t\t  Academic Year: 2025/2026\n\n");
     gray();
-    printf("\t\t\t  Press ENTER to continue...");
+    printf("\t\t\t\t  Press ENTER to continue...");
     while (_getch() != KEY_ENTER);
     clearScreen();
 }
 
 void displayMainMenu(int h) {
     green();
-    printf("\n╔════════════════════════════════════════════════════════════╗\n");
-    printf("║          STUDENT FILE MANAGEMENT - MAIN MENU               ║\n");
-    printf("╚════════════════════════════════════════════════════════════╝\n\n");
+    printf("\n\t\t\t\t╔════════════════════════════════════════════════════════════╗\n");
+    printf("\t\t\t\t║          STUDENT FILE MANAGEMENT - MAIN MENU               ║\n");
+    printf("\t\t\t\t╚════════════════════════════════════════════════════════════╝\n\n");
     white();
 
     if (h == 1) red(); else white();
-    printf("  ► 1. Part 2: Create File & Initial Loading\n");
+    printf("\t\t\t\t  ► 1. Part 2: Create File & Initial Loading\n");
     if (h == 2) red(); else white();
-    printf("  ► 2. Part 3: Operations (Insert/Delete/Modify/Search)\n");
+    printf("\t\t\t\t  ► 2. Part 3: Operations (Insert/Delete/Modify/Search)\n");
     if (h == 3) red(); else white();
-    printf("  ► 3. Part 4: Queries with Bitmap Indexes\n");
+    printf("\t\t\t\t  ► 3. Part 4: Queries with Bitmap Indexes\n");
     if (h == 4) red(); else white();
-    printf("  ► 4. Part 5 & 6: Utility Functions\n");
+    printf("\t\t\t\t  ► 4. Part 5 & 6: Utility Functions\n");
     if (h == 5) red(); else white();
-    printf("  ► 5. Exit Program\n\n");
+    printf("\t\t\t\t  ► 5. Exit Program\n\n");
 
     gray();
-    printf("  Use ↑↓ to navigate | ENTER to select | ESC to exit\n");
+    printf("\t\t\t\t  Use ↑↓ to navigate | ENTER to select | ESC to exit\n");
     white();
 }
 
 void displayPart2Menu(int h) {
     green();
-    printf("\n╔════════════════════════════════════════════════════════════╗\n");
-    printf("║             PART 2: FILE CREATION & LOADING                ║\n");
-    printf("╚════════════════════════════════════════════════════════════╝\n\n");
+    printf("\n\t\t\t\t╔════════════════════════════════════════════════════════════╗\n");
+    printf("\t\t\t\t║             PART 2: FILE CREATION & LOADING                ║\n");
+    printf("\t\t\t\t╚════════════════════════════════════════════════════════════╝\n\n");
     white();
 
     if (h == 1) red(); else white();
-    printf("  ► 1. Create Student File (STUDENTS_ESI.BIN)\n");
+    printf("\t\t\t\t  ► 1. Create Student File (STUDENTS_ESI.BIN)\n");
     if (h == 2) red(); else white();
-    printf("  ► 2. Save Index to File (C31)\n");
+    printf("\t\t\t\t  ► 2. Save Index to File (C31)\n");
     if (h == 3) red(); else white();
-    printf("  ► 3. Load Index from File (C32)\n");
+    printf("\t\t\t\t  ► 3. Load Index from File (C32)\n");
     if (h == 4) red(); else white();
-    printf("  ► 4. Save Bitmap Indexes to Files\n");
+    printf("\t\t\t\t  ► 4. Save Bitmap Indexes to Files\n");
     if (h == 5) red(); else white();
-    printf("  ► 5. Load Bitmap Indexes from Files\n");
+    printf("\t\t\t\t  ► 5. Load Bitmap Indexes from Files\n");
     if (h == 6) red(); else white();
-    printf("  ► 6. Back to Main Menu\n\n");
+    printf("\t\t\t\t  ► 6. Back to Main Menu\n\n");
 
     gray();
-    printf("  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
+    printf("\t\t\t\t  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
     white();
 }
 
 void displayPart3Menu(int h) {
     green();
-    printf("\n╔════════════════════════════════════════════════════════════╗\n");
-    printf("║           PART 3: STUDENT OPERATIONS                       ║\n");
-    printf("╚════════════════════════════════════════════════════════════╝\n\n");
+    printf("\n\t\t\t\t╔════════════════════════════════════════════════════════════╗\n");
+    printf("\t\t\t\t║           PART 3: STUDENT OPERATIONS                       ║\n");
+    printf("\t\t\t\t╚════════════════════════════════════════════════════════════╝\n\n");
     white();
 
     if (h == 1) red(); else white();
-    printf("  ► 1. Search Student by ID (C33)\n");
+    printf("\t\t\t\t  ► 1. Search Student by ID (C33)\n");
     if (h == 2) red(); else white();
-    printf("  ► 2. Insert New Student (C34)\n");
+    printf("\t\t\t\t  ► 2. Insert New Student (C34)\n");
     if (h == 3) red(); else white();
-    printf("  ► 3. Delete Student (C35)\n");
+    printf("\t\t\t\t  ► 3. Delete Student (C35)\n");
     if (h == 4) red(); else white();
-    printf("  ► 4. Modify Student Information (C36)\n");
+    printf("\t\t\t\t  ► 4. Modify Student Information (C36)\n");
     if (h == 5) red(); else white();
-    printf("  ► 5. Back to Main Menu\n\n");
+    printf("\t\t\t\t  ► 5. Back to Main Menu\n\n");
 
     gray();
-    printf("  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
+    printf("\t\t\t\t  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
     white();
 }
 
 void displayPart4Menu(int h) {
     green();
-    printf("\n╔════════════════════════════════════════════════════════════╗\n");
-    printf("║           PART 4: BITMAP QUERIES                           ║\n");
-    printf("╚════════════════════════════════════════════════════════════╝\n\n");
+    printf("\n\t\t\t\t╔════════════════════════════════════════════════════════════╗\n");
+    printf("\t\t\t\t║           PART 4: BITMAP QUERIES                           ║\n");
+    printf("\t\t\t\t╚════════════════════════════════════════════════════════════╝\n\n");
     white();
 
     if (h == 1) red(); else white();
-    printf("  ► 1. Query 4.1: Blood Type + Resident (C41)\n");
+    printf("\t\t\t\t  ► 1. Query 4.1: Blood Type + Resident (C41)\n");
     if (h == 2) red(); else white();
-    printf("  ► 2. Query 4.2: By Speciality (C42)\n");
+    printf("\t\t\t\t  ► 2. Query 4.2: By Speciality (C42)\n");
     if (h == 3) red(); else white();
-    printf("  ► 3. Query 4.3: Birth Year Range (C43)\n");
+    printf("\t\t\t\t  ► 3. Query 4.3: Birth Year Range (C43)\n");
     if (h == 4) red(); else white();
-    printf("  ► 4. Query 4.4: By Year of Study (C44)\n");
+    printf("\t\t\t\t  ► 4. Query 4.4: By Year of Study (C44)\n");
     if (h == 5) red(); else white();
-    printf("  ► 5. Back to Main Menu\n\n");
+    printf("\t\t\t\t  ► 5. Back to Main Menu\n\n");
 
     gray();
-    printf("  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
+    printf("\t\t\t\t  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
     white();
 }
 
 void displayUtilityMenu(int h) {
     green();
-    printf("\n╔════════════════════════════════════════════════════════════╗\n");
-    printf("║         PART 5 & 6: UTILITY FUNCTIONS                      ║\n");
-    printf("╚════════════════════════════════════════════════════════════╝\n\n");
+    printf("\n\t\t\t\t╔════════════════════════════════════════════════════════════╗\n");
+    printf("\t\t\t\t║         PART 5 & 6: UTILITY FUNCTIONS                      ║\n");
+    printf("\t\t\t\t╚════════════════════════════════════════════════════════════╝\n\n");
     white();
 
     if (h == 1) red(); else white();
-    printf("  ► 1. Display File Header\n");
+    printf("\t\t\t\t  ► 1. Display File Header\n");
     if (h == 2) red(); else white();
-    printf("  ► 2. Display Block Contents\n");
+    printf("\t\t\t\t  ► 2. Display Block Contents\n");
     if (h == 3) red(); else white();
-    printf("  ► 3. Display Entire File\n");
+    printf("\t\t\t\t  ► 3. Display Entire File\n");
     if (h == 4) red(); else white();
-    printf("  ► 4. Create STUDENTS_CP.BIN (75%% load)\n");
+    printf("\t\t\t\t  ► 4. Create STUDENTS_CP.BIN (75%% load)\n");
     if (h == 5) red(); else white();
-    printf("  ► 5. Back to Main Menu\n\n");
+    printf("\t\t\t\t  ► 5. Back to Main Menu\n\n");
 
     gray();
-    printf("  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
+    printf("\t\t\t\t  Use ↑↓ to navigate | ENTER to select | ESC to return\n");
     white();
 }
 
 void handlePart2(LnOF_std **F, idx_table *T1) {
     int choice = 1;
+    const int maxChoice = 6;
     do {
         clearScreen();
         displayPart2Menu(choice);
         int arrow = getMenuChoice();
 
-        if (arrow == -1 && choice > 1) choice--;
-        else if (arrow == 1 && choice < 6) choice++;
+        if (arrow == -1) choice = (choice - 2 + maxChoice) % maxChoice + 1;
+        else if (arrow == 1) choice = choice % maxChoice + 1;
         else if (arrow == 2) return;
         else if (arrow == 0) {
             clearScreen();
@@ -276,13 +277,14 @@ void handlePart2(LnOF_std **F, idx_table *T1) {
 
 void handlePart3(LnOF_std **F, idx_table *T1) {
     int choice = 1;
+    const int maxChoice = 5;
     do {
         clearScreen();
         displayPart3Menu(choice);
         int arrow = getMenuChoice();
 
-        if (arrow == -1 && choice > 1) choice--;
-        else if (arrow == 1 && choice < 5) choice++;
+        if (arrow == -1) choice = (choice - 2 + maxChoice) % maxChoice + 1;
+        else if (arrow == 1) choice = choice % maxChoice + 1;
         else if (arrow == 2) return;
         else if (arrow == 0) {
             clearScreen();
@@ -398,13 +400,14 @@ void handlePart3(LnOF_std **F, idx_table *T1) {
 
 void handlePart4(LnOF_std *F) {
     int choice = 1;
+    const int maxChoice = 5;
     do {
         clearScreen();
         displayPart4Menu(choice);
         int arrow = getMenuChoice();
 
-        if (arrow == -1 && choice > 1) choice--;
-        else if (arrow == 1 && choice < 5) choice++;
+        if (arrow == -1) choice = (choice - 2 + maxChoice) % maxChoice + 1;
+        else if (arrow == 1) choice = choice % maxChoice + 1;
         else if (arrow == 2) return;
         else if (arrow == 0) {
             clearScreen();
@@ -450,13 +453,14 @@ void handlePart4(LnOF_std *F) {
 
 void handleUtility(LnOF_std *F) {
     int choice = 1;
+    const int maxChoice = 5;
     do {
         clearScreen();
         displayUtilityMenu(choice);
         int arrow = getMenuChoice();
 
-        if (arrow == -1 && choice > 1) choice--;
-        else if (arrow == 1 && choice < 5) choice++;
+        if (arrow == -1) choice = (choice - 2 + maxChoice) % maxChoice + 1;
+        else if (arrow == 1) choice = choice % maxChoice + 1;
         else if (arrow == 2) return;
         else if (arrow == 0) {
             clearScreen();

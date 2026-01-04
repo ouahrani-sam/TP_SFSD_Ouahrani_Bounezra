@@ -9,15 +9,16 @@ int main(void) {
     idx_table T1 = {NULL, 0};
 
     int choice = 1;
+    const int maxChoice = 5;
 
     do {
         clearScreen();
         displayMainMenu(choice);
         int arrow = getMenuChoice();
 
-        if (arrow == -1 && choice > 1) choice--;
-        else if (arrow == 1 && choice < 5) choice++;
-        else if (arrow == 2 || choice == 5) {
+        if (arrow == -1) choice = (choice - 2 + maxChoice) % maxChoice + 1;
+        else if (arrow == 1) choice = choice % maxChoice + 1;
+        else if (arrow == 2 || (arrow == 0 && choice == 5)) {
             yellow();
             printf("\n\nAre you sure you want to exit? (1=Yes, other=No): ");
             int confirm;
