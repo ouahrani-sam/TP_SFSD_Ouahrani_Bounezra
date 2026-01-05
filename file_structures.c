@@ -1115,7 +1115,7 @@ int is_valid_date_yyyy_mm_dd(const char *d) {
 /**** The LOF abstract machines               ****/
 /**** ****************************************** ****/
 
-void Lofopen(Lof_std **F, const char *fname, char mode) {
+void Lof_open(Lof_std **F, const char *fname, char mode) {
     *F = malloc(sizeof(Lof_std));
     if (!*F) return;
 
