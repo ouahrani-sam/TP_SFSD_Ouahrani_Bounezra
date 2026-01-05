@@ -1115,25 +1115,30 @@ int is_valid_date_yyyy_mm_dd(const char *d) {
 /**** The LOF abstract machines               ****/
 /**** ****************************************** ****/
 
-void Lof_open(Lof_std **F, const char *fname, char mode) {
+void Lofopen(Lof_std **F, const char *fname, char mode) {
     *F = malloc(sizeof(Lof_std));
-    if (mode == 'E' || mode == 'e') {
+    if (!*F) return;
+
+    if (mode == 'E' || mode == 'e') {           // existing
         (*F)->f = fopen(fname, "rb+");
-        if ((*F)->f == NULL) {
-            perror("Lof_open");
-            exit(EXIT_FAILURE);
+        if (!(*F)->f) {
+            free(*F);
+            *F = NULL;
+            return;                             // signal failure
         }
-        fread(&((*F)->h), sizeof(lof_hdr), 1, (*F)->f);
-    } else { // 'N' -> new file
+        fread(&(*F)->h, sizeof(lof_hdr), 1, (*F)->f);
+    } else {                                    // new
         (*F)->f = fopen(fname, "wb+");
-        if ((*F)->f == NULL) {
-            perror("Lof_open");
-            exit(EXIT_FAILURE);
+        if (!(*F)->f) {
+            free(*F);
+            *F = NULL;
+            return;
         }
         (*F)->h.nblk = 0;
-        fwrite(&((*F)->h), sizeof(lof_hdr), 1, (*F)->f);
+        fwrite(&(*F)->h, sizeof(lof_hdr), 1, (*F)->f);
     }
 }
+
 
 void Lof_close(Lof_std *F) {
     fseek(F->f, 0L, SEEK_SET);
