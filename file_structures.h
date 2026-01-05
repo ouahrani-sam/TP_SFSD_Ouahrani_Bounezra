@@ -292,7 +292,9 @@ void create_date(student *A);
 
 void LnOF_print_block(LnOF_std *F, long block_num);
 void display_student(student s, long block_num, long pos);
-void print_student_table_header(void);
+void print_student_table_header(void); 
+void str_to_lower(char *s);
+int is_valid_date_yyyy_mm_dd(const char *d);
 void printBitmap(const Bitmap *bm,const char *name);
 
 /**** ****************************************** ****/

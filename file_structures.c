@@ -3,7 +3,7 @@
 //
 
 #include "file_structures.h"
-
+#include "menu.h"
 #include "part4.h"
 
 BloodTypeIndex g_blood_type_idx;
@@ -1013,70 +1013,102 @@ void create_date(student *A) {
     snprintf(A->date_birth, sizeof(A->date_birth), "%04d-%02d-%02d", yr, mn, day);
 }
 
+/**** ******************************************  ****/
+/**** styling and print functions ****/ 
+/**** ******************************************  ****/
 
-/**** styling and print functions ****/
-
-void LnOF_print_block(LnOF_std *F, long block_num) {
+void LnOF_print_block(LnOF_std *F, long blocknum) {
     LnOF_blk buf;
+    LnOF_readBlock(F, blocknum, &buf);
 
-    if (block_num <= getHeader(F, "tail")) {
-        LnOF_readBlock(F, block_num, &buf);
+    printf("\n\tLnOF BLOCK %ld (records: %ld, next: %ld)\n\n",
+           blocknum, buf.nb, buf.next);
 
-        printf("\n");
-        printf("******************** BLOCK %ld *************************\n", block_num);
-        printf("* Number of records inserted   = %-3d                  *\n", buf.nb);
-        printf("* Number of Next Block (link) = %-3ld                  *\n", buf.next);
-        printf("*******************************************************\n\n");
+    print_student_table_header();   // header + top border
 
-        printf("=====================================================================================================================\n");
-        printf("| %-3s | %-6s | %-12s | %-12s | %-19s | %-4s | %-35s | %-3s |\n",
-               "off", "ID", "LastName", "FirstName", "Wilaya", "Year", "Spec", "Res");
-        printf("======================================================================================================================\n");
-
-        for (int i = 0; i < buf.nb; i++) {
-            student s = buf.tab[i];
-
-            printf("| %-3d | %-6d | %-12.12s | %-12.12s | %-18.18s | %-4.4s | %-35.35s | %-3d |\n",
-                   i,
-                   s.student_id,
-                   s.family_name,
-                   s.first_name,
-                   s.wilaya_birth,
-                   s.year_study,
-                   s.speciality,
-                   s.resident_uc);
-        }
-
-        printf("======================================================================================================================\n\n");
-        printf("********************** END OF BLOCK %ld **********************\n", block_num);
+    for (int i = 0; i < buf.nb; ++i) {    // MUST use buf.nb, not MAXTAB
+        display_student(buf.tab[i], blocknum, i);
     }
+
+    gray();
+    printf("\t└────┴────┴────────┴────────────┴────────────┴────────────┴────────────┴────┴────┴────┴────────────────────────────┴──────────┘\n\n");
+    white();
 }
+
+
+
+void Lof_print_block(Lof_std *F, long blocknum) {
+    lof_blk buf;
+    Lof_readBlock(F, blocknum, &buf);
+
+    printf("\n\tLOF BLOCK %ld (records: %ld)\n\n", blocknum, buf.nb);
+
+    print_student_table_header();
+    for (long i = 0; i < buf.nb; ++i) {
+        display_student(buf.tab[i], blocknum, i);
+    }
+    gray();
+    printf("\t└────┴────┴────────┴────────────┴────────────┴────────────┴────────────┴────┴────┴────┴────────────────────────────┴──────────┘\n\n");
+    white();
+}
+
+
 
 
 void print_student_table_header(void) {
-    printf("===============================================================================================================\n");
-    printf("| %-3s | %-3s | %-5s | %-10s | %-10s | %-10s | %-10s | %-3s | %-3s | %-3s | %-20s | %-3s |\n",
-           "Blk", "Pos", "ID", "LastName", "FirstName", "BirthDate",
-           "Wilaya", "G", "BT", "Yr", "Speciality", "Res");
-    printf("===============================================================================================================\n");
+    gray();
+    printf("\t┌────┬────┬────────┬────────────┬────────────┬────────────┬────────────┬────┬────┬────┬────────────────────────────┬──────────┐\n");
+    printf("\t│ Blk│ Pos│   ID   │ LastName   │ FirstName  │ BirthDate  │ Wilaya     │ G  │ BT │ Yr │ Speciality                 │ Resident │\n");
+    printf("\t├────┼────┼────────┼────────────┼────────────┼────────────┼────────────┼────┼────┼────┼────────────────────────────┼──────────┤\n");
+    white();
 }
 
-void display_student(student s, long block_num, long pos) {
-    printf("| %-3ld | %-3ld | %-5d | %-10.10s | %-10.10s | %-10.10s | %-10.10s | %-3s | %-3.3s | %-3.3s | %-20.20s | %-3s |\n",
-           block_num,                 // block number
-           pos,                       // position in block
+
+
+void display_student(student s, long blocknum, long pos) {
+    const char *g_str  = (s.gender == 1) ? "M"   : "F";
+    const char *res_str = s.resident_uc   ? "Yes" : "No";
+
+    printf("\t│ %-2ld │ %-2ld │ %-6d │ %-10.10s │ %-10.10s │ %-10.10s │ %-10.10s │ %-2s │ %-4.4s │ %-3.3s │ %-26.26s │ %-8s │\n",
+           blocknum,
+           pos,
            s.student_id,
            s.family_name,
            s.first_name,
            s.date_birth,
            s.wilaya_birth,
-           (s.gender == 1 ? "M" : "F"),
+           g_str,
            s.blood_type,
            s.year_study,
            s.speciality,
-           (s.resident_uc ? "Yes" : "No"));
+           res_str);
 }
 
+void str_to_lower(char *s) {
+    if (!s) return;
+    for (int i = 0; s[i]; i++) {
+        s[i] = tolower((unsigned char)s[i]);
+    }
+}
+
+
+
+int is_valid_date_yyyy_mm_dd(const char *d) {      
+    if (!d || strlen(d) != 10) return 0;
+    if (d[4] != '-' || d[7] != '-') return 0;
+    for (int i = 0; i < 10; ++i) {
+        if (i == 4 || i == 7) continue;
+        if (!isdigit((unsigned char)d[i])) return 0;
+    }
+    int y = atoi(d);
+    int m = atoi(d + 5);
+    int day = atoi(d + 8);
+    if (y < 2003 || y > 2008) return 0;
+    if (m < 1 || m > 12) return 0;
+    int dim = days_in_month(m, y);                 
+    if (day < 1 || day > dim) return 0;
+    return 1;
+}
 
 
 /**** ****************************************** ****/
@@ -1143,15 +1175,7 @@ void printBitmap(const Bitmap *bm, const char *name) {
 
 
 
-void Lof_print_block(Lof_std *F, long block_num) {
-    lof_blk buf;
-    Lof_readBlock(F, block_num, &buf);
-    printf("\n--- LOF Block %ld (nb=%ld) ---\n", block_num, buf.nb);
-    print_student_table_header();
-    for (long i = 0; i < buf.nb; i++) {
-        display_student(buf.tab[i], block_num, i);
-    }
-}
+
 /**** ****************************************** ****/
 /**** For ID generation                          ****/
 /**** ****************************************** ****/

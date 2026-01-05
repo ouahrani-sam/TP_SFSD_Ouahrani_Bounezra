@@ -5,12 +5,6 @@
 #include "part4.h"
 #include "menu.h"
 
-void str_to_lower(char *s) {
-    if (!s) return;
-    for (int i = 0; s[i]; i++) {
-        s[i] = tolower((unsigned char)s[i]);
-    }
-}
 
 int count_logical_ops(const char *input) {
     if (!input || !*input) return -1;

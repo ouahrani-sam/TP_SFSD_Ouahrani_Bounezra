@@ -6,6 +6,7 @@
 #define PART4_H
 
 #include "part3.h"
+#include "file_structures.h"
 void read_limited_input(char *buffer, int max_len);
 
 long query_4_1(LnOF_std *F);
@@ -16,7 +17,7 @@ long query_4_4(LnOF_std *F);
 /**** ****************************************** ****/
 /**** Extra functions                            ****/
 /**** ****************************************** ****/
-void str_to_lower( char *s);
+
 int count_logical_ops(const char *input);
 Bitmap bitmap_from_condition(const char *cond);
 Bitmap getBitmap(char *s);

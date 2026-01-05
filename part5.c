@@ -110,9 +110,9 @@ long create_cp_file(LnOF_std *srcF, idx_table *T1, const char *cp_name) {
     // Centered success message
     green();
     printf("\n\t\t\t\t╔════════════════════════════════════╗\n");
-    printf("\t\t\t\t║       STUDENTS_CP.BIN created      ║\n");
-    printf("\t\t\t\t║       successfully!               ║\n");
-    printf("\t\t\t\t║ Number of CP students: %-10ld ║\n", cp_sz);
+    printf("\t\t\t\t║       STUDENTS_CP.BIN created       ║\n");
+    printf("\t\t\t\t║       successfully!                ║\n");
+    printf("\t\t\t\t║ Number of CP students: %-10ld  ║\n", cp_sz);
     printf("\t\t\t\t╚════════════════════════════════════╝\n\n");
     white();
 

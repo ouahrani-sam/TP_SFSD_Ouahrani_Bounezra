@@ -69,41 +69,63 @@ long load_TOF_to_index(idx_TOF *F, idx_table *T1) {
 }
 
 //no we dont because when we delete, we delete physically in the index table
-long rech_idx(idx_table t, int key, long *i, long *j, long *pl) { // returns 0 if found, -1 if not
+long rech_idx(LnOF_std *F, idx_table t, int key, long *i, long *j, long *pl) { // *** CHANGED
+    long C_RECH = 0; // *** NEW: cost (number of block reads)
+
     if (t.tab == NULL) {
         printf("ERROR! MEMORY CORRUPTION.\n");
+        *i = *j = *pl = -1;        // *** NEW: safe init
         return -1;
     }
 
-    long lo = 0, hi = t.sz - 1; // cause sz is of type long
-    long mid; //same (can be ignored)
+    long lo = 0, hi = t.sz - 1;
+    long mid;
 
     while (lo <= hi) {
         mid = (lo + hi) / 2;
         if (t.tab[mid].key == key) {
-            *i = t.tab[mid].block;
-            *j = t.tab[mid].offset;
+            *i  = t.tab[mid].block;
+            *j  = t.tab[mid].offset;
             *pl = mid;
-            return 0;  // found
+
+            // *** NEW: read student from LnOF file and display it
+            if (F != NULL && *i >= 1) {                         // *** NEW
+                LnOF_blk buf;                                   // *** NEW
+                LnOF_readBlock(F, *i, &buf);                    // *** NEW
+                C_RECH++;                                       // *** NEW
+
+                if (*j >= 0 && *j < buf.nb) {                   // *** NEW
+                    student s = buf.tab[*j];                    // *** NEW
+                    print_student_table_header();               // *** NEW
+                    display_student(s, *i, *j);                 // *** NEW
+                }
+            }
+
+            return C_RECH; // *** CHANGED: return cost instead of 0
         } else if (t.tab[mid].key > key) {
-            hi = mid - 1;  // search left
+            hi = mid - 1;
         } else {
-            lo = mid + 1;  // search right
+            lo = mid + 1;
         }
     }
 
     // not found
-    *i = -1;
-    *j = -1;
-    *pl = lo;  // where the key would be inserted if not found
-    return -1;
+    *i  = -1;
+    *j  = -1;
+    *pl = lo;
+    return -1; // *** CHANGED: -1 means not found
 }
 
 // here must be valid choice for wilaya........(i tried biskraa** and it worked )
 long modify_student_info(LnOF_std *F, idx_table T1, int key, int choice) { //modifies anything about the student depending on choice
     long i = 0, j = 0, pl = 0;
-    long a = rech_idx(T1,key,&i,&j,&pl);
-    long C36 = 0;
+    long a = rech_idx(F, T1, key, &i, &j, &pl);   // *** CHANGED
+long C36 = 0;
+if (a == -1) {
+    printf("Student not found. Please review the given student ID\n");
+    return 0;
+}
+
     if (a==-1) {
         printf("Student not found. Please review the given student ID\n");
         return 0;
@@ -113,90 +135,223 @@ long modify_student_info(LnOF_std *F, idx_table T1, int key, int choice) { //mod
     C36++;
     student temp = buf.tab[j];
 
-    switch (choice) {
-        case 1: {
-            char ln[31];
-            printf("Enter the student's modified last name: ");
-            fgets(ln, sizeof(ln), stdin);
-            ln[strcspn(ln, "\n")] = '\0';
-            strncpy(temp.family_name, ln, sizeof(temp.family_name) - 1);
-            temp.family_name[sizeof(temp.family_name) - 1] = '\0';
-            break;
-        }
-        case 2: {
-            char fn[31];
-            printf("Enter the student's modified first name: ");
-            fgets(fn, sizeof(fn), stdin);
-            fn[strcspn(fn, "\n")] = '\0';
-            strncpy(temp.first_name, fn, sizeof(temp.first_name) - 1);
-            temp.first_name[sizeof(temp.first_name) - 1] = '\0';
-            break;
-        }
-        case 3: {
-            char dob[11];
-            printf("Enter the student's modified date of birth (DD-MM-YYYY): ");
+    if (choice < 1 || choice > 9) {
+    printf("Invalid modification choice (must be between 1 and 9).\n");
+    return 0;
+}
+
+// clear leftover newline before fgets
+int ch;
+while ((ch = getchar()) != '\n' && ch != EOF);
+
+switch (choice) {
+    case 1: { // Last name
+        char ln[31];
+        printf("Enter the student's modified last name: ");
+        fgets(ln, sizeof(ln), stdin);
+        ln[strcspn(ln, "\n")] = '\0';
+        strncpy(temp.family_name, ln, sizeof(temp.family_name) - 1);
+        temp.family_name[sizeof(temp.family_name) - 1] = '\0';
+        break;
+    }
+    case 2: { // First name
+        char fn[31];
+        printf("Enter the student's modified first name: ");
+        fgets(fn, sizeof(fn), stdin);
+        fn[strcspn(fn, "\n")] = '\0';
+        strncpy(temp.first_name, fn, sizeof(temp.first_name) - 1);
+        temp.first_name[sizeof(temp.first_name) - 1] = '\0';
+        break;
+    }
+    case 3: { // Birth date
+        char dob[11];
+        printf("Enter the student's modified birth date (YYYY-MM-DD, 2003–2008): ");
+        fgets(dob, sizeof(dob), stdin);
+        dob[strcspn(dob, "\n")] = '\0';
+        while (!is_valid_date_yyyy_mm_dd(dob)) {
+            printf("Invalid date. Must be YYYY-MM-DD with year in [2003–2008].\n");
+            printf("Re-enter date: ");
             fgets(dob, sizeof(dob), stdin);
             dob[strcspn(dob, "\n")] = '\0';
-            strncpy(temp.date_birth, dob, sizeof(temp.date_birth) - 1);
-            temp.date_birth[sizeof(temp.date_birth) - 1] = '\0';
-            break;
         }
-        case 4: {
-            char wilaya[15];
-            printf("Enter the student's modified wilaya of birth: ");
-            fgets(wilaya, sizeof(wilaya), stdin);
-            wilaya[strcspn(wilaya, "\n")] = '\0';
-            strncpy(temp.wilaya_birth, wilaya, sizeof(temp.wilaya_birth) - 1);
-            temp.wilaya_birth[sizeof(temp.wilaya_birth) - 1] = '\0';
-            break;
-        }
-        case 5: {
-            int g;
-            printf("Enter the student's gender (1 for male, 2 for female): ");
-            scanf("%d", &g);
-            temp.gender = g;
-            while (getchar() != '\n'); // clear input buffer
-            break;
-        }
-        case 6: {
-            char bt[3];
-            printf("Enter the student's blood type (e.g., A+, O-): ");
-            fgets(bt, sizeof(bt), stdin);
-            bt[strcspn(bt, "\n")] = '\0';
-            strncpy(temp.blood_type, bt, sizeof(temp.blood_type) - 1);
-            temp.blood_type[sizeof(temp.blood_type) - 1] = '\0';
-            break;
-        }
-        case 7: {
-            char ys[4];
-            printf("Enter the student's year of study (e.g., 2nd): ");
-            fgets(ys, sizeof(ys), stdin);
-            ys[strcspn(ys, "\n")] = '\0';
-            strncpy(temp.year_study, ys, sizeof(temp.year_study) - 1);
-            temp.year_study[sizeof(temp.year_study) - 1] = '\0';
-            break;
-        }
-        case 8: {
-            char sp[50];
-            printf("Enter the student's speciality: ");
-            fgets(sp, sizeof(sp), stdin);
-            sp[strcspn(sp, "\n")] = '\0';
-            strncpy(temp.speciality, sp, sizeof(temp.speciality) - 1);
-            temp.speciality[sizeof(temp.speciality) - 1] = '\0';
-            break;
-        }
-        case 9: {
-            int res;
-            printf("Is the student a resident of the university campus? (1 for yes, 0 for no): ");
-            scanf("%d", &res);
-            temp.resident_uc = res ? true : false;
-            while (getchar() != '\n'); // clear input buffer ned checking
-            break;
-        }
-        default:
-            printf("Invalid choice.\n");
-            break;
+        strncpy(temp.date_birth, dob, sizeof(temp.date_birth) - 1);
+        temp.date_birth[sizeof(temp.date_birth) - 1] = '\0';
+        break;
     }
+    case 4: { // Wilaya
+        int wly;
+        printf("Enter the student's modified wilaya number [1–58]: ");
+        while (scanf("%d", &wly) != 1 || wly < 1 || wly > 58) {
+            printf("Invalid wilaya. Enter a number between 1 and 58: ");
+            while ((ch = getchar()) != '\n' && ch != EOF);
+        }
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        strncpy(temp.wilaya_birth, wilayas[wly], sizeof(temp.wilaya_birth) - 1);
+        temp.wilaya_birth[sizeof(temp.wilaya_birth) - 1] = '\0';
+        break;
+    }
+    case 5: { // Gender
+        int g;
+        printf("Enter the student's gender (1 = Male, 2 = Female): ");
+        while (scanf("%d", &g) != 1 || (g != 1 && g != 2)) {
+            printf("Invalid gender. Enter 1 for Male, 2 for Female: ");
+            while ((ch = getchar()) != '\n' && ch != EOF);
+        }
+        temp.gender = g;
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        break;
+    }
+    case 6: { // Blood type
+        char bt_input[8], bt_tmp[8];
+        printf("Enter the student's blood type (O+/A+/B+/O-/A-/AB+/B-/AB-): ");
+        fgets(bt_input, sizeof(bt_input), stdin);
+        bt_input[strcspn(bt_input, "\n")] = '\0';
+
+        strncpy(bt_tmp, bt_input, sizeof(bt_tmp) - 1);
+        bt_tmp[sizeof(bt_tmp) - 1] = '\0';
+        str_to_lower(bt_tmp);
+
+        int ok_bt = 0;
+        for (int k = 1; k <= 8; ++k)
+            if (strcmp(bt_tmp, blood_types_1[k]) == 0) { ok_bt = 1; break; }
+
+        while (!ok_bt) {
+            printf("Invalid blood type. Allowed: O+/A+/B+/O-/A-/AB+/B-/AB-\n");
+            printf("Re-enter blood type: ");
+            fgets(bt_input, sizeof(bt_input), stdin);
+            bt_input[strcspn(bt_input, "\n")] = '\0';
+
+            strncpy(bt_tmp, bt_input, sizeof(bt_tmp) - 1);
+            bt_tmp[sizeof(bt_tmp) - 1] = '\0';
+            str_to_lower(bt_tmp);
+
+            ok_bt = 0;
+            for (int k = 1; k <= 8; ++k)
+                if (strcmp(bt_tmp, blood_types_1[k]) == 0) { ok_bt = 1; break; }
+        }
+        strncpy(temp.blood_type, bt_input, sizeof(temp.blood_type) - 1);
+        temp.blood_type[sizeof(temp.blood_type) - 1] = '\0';
+        break;
+    }
+    case 7: { // Year + speciality together
+        char ys_input[8], ys_tmp[8];
+        int ys_index = -1, ok_year = 0;
+        printf("Enter the student's year of study (1CP/2CP/1CS/2CS/3CS): ");
+        fgets(ys_input, sizeof(ys_input), stdin);
+        ys_input[strcspn(ys_input, "\n")] = '\0';
+
+        strncpy(ys_tmp, ys_input, sizeof(ys_tmp) - 1);
+        ys_tmp[sizeof(ys_tmp) - 1] = '\0';
+        str_to_lower(ys_tmp);
+
+        for (int k = 1; k <= 5; ++k)
+            if (strcmp(ys_tmp, study_years[k]) == 0) { ok_year = 1; ys_index = k; break; }
+
+        while (!ok_year) {
+            printf("Invalid year. Allowed: 1CP/2CP/1CS/2CS/3CS\n");
+            printf("Re-enter year of study: ");
+            fgets(ys_input, sizeof(ys_input), stdin);
+            ys_input[strcspn(ys_input, "\n")] = '\0';
+
+            strncpy(ys_tmp, ys_input, sizeof(ys_tmp) - 1);
+            ys_tmp[sizeof(ys_tmp) - 1] = '\0';
+            str_to_lower(ys_tmp);
+
+            ok_year = 0; ys_index = -1;
+            for (int k = 1; k <= 5; ++k)
+                if (strcmp(ys_tmp, study_years[k]) == 0) { ok_year = 1; ys_index = k; break; }
+        }
+
+        strncpy(temp.year_study, ys_input, sizeof(temp.year_study) - 1);
+        temp.year_study[sizeof(temp.year_study) - 1] = '\0';
+
+        if (ys_index == 1 || ys_index == 2) {
+            strcpy(temp.speciality, fixed_speciality[1]);   // IPC
+        } else if (ys_index == 3) {
+            strcpy(temp.speciality, fixed_speciality[3]);   // Common Core
+        } else {
+            char spec_input[50], spec_tmp[32];
+            int valid_spec = 0, chosen_idx = -1;
+            while (!valid_spec) {
+                printf("Choose speciality (SIT/SIQ/SIL/SID): ");
+                fgets(spec_input, sizeof(spec_input), stdin);
+                spec_input[strcspn(spec_input, "\n")] = '\0';
+
+                strncpy(spec_tmp, spec_input, sizeof(spec_tmp) - 1);
+                spec_tmp[sizeof(spec_tmp) - 1] = '\0';
+                str_to_lower(spec_tmp);
+
+                for (int k = 1; k <= 4; ++k)
+                    if (strcmp(spec_tmp, cs_speciality_1[k]) == 0) {
+                        chosen_idx = k;
+                        valid_spec = 1;
+                        break;
+                    }
+                if (!valid_spec)
+                    printf("Invalid speciality. Allowed: SIT, SIQ, SIL, SID.\n");
+            }
+            strncpy(temp.speciality, cs_speciality[chosen_idx],
+                    sizeof(temp.speciality) - 1);
+            temp.speciality[sizeof(temp.speciality) - 1] = '\0';
+        }
+        break;
+    }
+    case 8: { // Speciality only, consistent with current year
+        char ys_tmp[8];
+        strncpy(ys_tmp, temp.year_study, sizeof(ys_tmp) - 1);
+        ys_tmp[sizeof(ys_tmp) - 1] = '\0';
+        str_to_lower(ys_tmp);
+        int ys_index = -1;
+        for (int k = 1; k <= 5; ++k)
+            if (strcmp(ys_tmp, study_years[k]) == 0) { ys_index = k; break; }
+
+        if (ys_index == 1 || ys_index == 2) {
+            printf("Year is CP; speciality is fixed to Integrated Preparatory Classes.\n");
+            strcpy(temp.speciality, fixed_speciality[1]);
+        } else if (ys_index == 3) {
+            printf("Year is 1CS; speciality is fixed to Common Core.\n");
+            strcpy(temp.speciality, fixed_speciality[3]);
+        } else if (ys_index == 4 || ys_index == 5) {
+            char spec_input[50], spec_tmp[32];
+            int valid_spec = 0, chosen_idx = -1;
+            while (!valid_spec) {
+                printf("Choose speciality (SIT/SIQ/SIL/SID): ");
+                fgets(spec_input, sizeof(spec_input), stdin);
+                spec_input[strcspn(spec_input, "\n")] = '\0';
+
+                strncpy(spec_tmp, spec_input, sizeof(spec_tmp) - 1);
+                spec_tmp[sizeof(spec_tmp) - 1] = '\0';
+                str_to_lower(spec_tmp);
+
+                for (int k = 1; k <= 4; ++k)
+                    if (strcmp(spec_tmp, cs_speciality_1[k]) == 0) {
+                        chosen_idx = k;
+                        valid_spec = 1;
+                        break;
+                    }
+                if (!valid_spec)
+                    printf("Invalid speciality. Allowed: SIT, SIQ, SIL, SID.\n");
+            }
+            strncpy(temp.speciality, cs_speciality[chosen_idx],
+                    sizeof(temp.speciality) - 1);
+            temp.speciality[sizeof(temp.speciality) - 1] = '\0';
+        } else {
+            printf("Current year of study is invalid; cannot change speciality.\n");
+        }
+        break;
+    }
+    case 9: { // Resident
+        int res;
+        printf("Is the student a resident? (1 = Yes, 0 = No): ");
+        while (scanf("%d", &res) != 1 || (res != 0 && res != 1)) {
+            printf("Invalid choice. Enter 1 for Yes, 0 for No: ");
+            while ((ch = getchar()) != '\n' && ch != EOF);
+        }
+        temp.resident_uc = (res == 1);
+        while ((ch = getchar()) != '\n' && ch != EOF);
+        break;
+    }
+}
     //i>=1
     update_bitmaps_student(&g_blood_type_idx, &g_resident_idx,&g_gender_idx,
                            &g_year_study_idx, &g_speciality_idx,
@@ -209,10 +364,12 @@ long modify_student_info(LnOF_std *F, idx_table T1, int key, int choice) { //mod
 
 long ins_student(LnOF_std *F, idx_table *T1, student s){
     long i=0,j=0,pl=0;
-    if (rech_idx(*T1, s.student_id, &i,&j,&pl) == 0) return -1; // duplicate id
+long c_rech = rech_idx(F, *T1, s.student_id, &i, &j, &pl); // *** CHANGED
+if (c_rech != -1) return -1;                               // *** CHANGED: duplicate id
+    long C34 = 0;
     long tail = getHeader(F,"tail");
     LnOF_blk buf;
-    long C34 = 0;
+    
     long block_num, offset;
 
     if (tail <= 0) { //our file is empty so we allocate the first block
@@ -262,13 +419,14 @@ long ins_student(LnOF_std *F, idx_table *T1, student s){
 
 
 long del_student(LnOF_std *F, idx_table *T1, int key) {
-    long blkD=0, offD=0, plD=0;
-    if (rech_idx(*T1, key, &blkD, &offD, &plD) == -1) return -1; // not found
 
+long blkD=0, offD=0, plD=0;
+long c_rech = rech_idx(F, *T1, key, &blkD, &offD, &plD);     
+if (c_rech == -1) return -1;                                 
+long C35 = 0;
     long tail = getHeader(F, "tail");
     if (tail <= 0) return -1;
 
-    long C35 = 0;
     // read tail block
     LnOF_blk tailBuf;
     LnOF_readBlock(F, tail, &tailBuf); C35++;
@@ -321,7 +479,7 @@ long del_student(LnOF_std *F, idx_table *T1, int key) {
     }
     // update index for moved student
     long btmp, otmp, plLast;
-    if (rech_idx(*T1, s_last.student_id, &btmp, &otmp, &plLast) == 0) {
+    if (rech_idx(F, *T1, s_last.student_id, &btmp, &otmp, &plLast) == (int)1) {
         // update block and offset
         T1->tab[plLast].block = (int)blkD;
         T1->tab[plLast].offset = (int)offD;

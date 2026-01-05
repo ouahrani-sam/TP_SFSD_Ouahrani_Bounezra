@@ -23,6 +23,7 @@ void yellow(void);
 void gray(void);
 void purple(void);
 void blue(void);
+void dark_gray(void);
 
 int getMenuChoice(void);
 void welcome(void);
