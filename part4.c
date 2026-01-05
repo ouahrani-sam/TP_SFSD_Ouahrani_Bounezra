@@ -3,11 +3,9 @@
 //
 
 #include "part4.h"
+#include "menu.h"
 
-
-
-
-void str_to_lower( char *s) {
+void str_to_lower(char *s) {
     if (!s) return;
     for (int i = 0; s[i]; i++) {
         s[i] = tolower((unsigned char)s[i]);
@@ -17,7 +15,6 @@ void str_to_lower( char *s) {
 int count_logical_ops(const char *input) {
     if (!input || !*input) return -1;
 
-    // make a lowercase copy to avoid modifying original
     char buf[256];
     strncpy(buf, input, sizeof(buf) - 1);
     buf[sizeof(buf)-1] = '\0';
@@ -25,39 +22,37 @@ int count_logical_ops(const char *input) {
 
     int ops = 0;
     char *token = strtok(buf, " ");
-    int expect_condition = 1; // first token should be condition or "not"
+    int expect_condition = 1;
 
     while (token) {
         if (strcmp(token, "and") == 0 || strcmp(token, "or") == 0) {
-            if (expect_condition) return -1; // operator comes before condition
+            if (expect_condition) return -1;
             ops++;
-            expect_condition = 1; // next token must be a condition
+            expect_condition = 1;
         } else if (strcmp(token, "not") == 0) {
-            // "not" is part of a condition, do nothing
+            // "not" is part of a condition
         } else {
-            if (!expect_condition) return -1; // two conditions in a row
-            expect_condition = 0; // next token must be operator
+            if (!expect_condition) return -1;
+            expect_condition = 0;
         }
         token = strtok(NULL, " ");
     }
 
-    if (expect_condition) return -1; // ends with operator -> invalid
+    if (expect_condition) return -1;
 
     if (ops == 0) return 0;
     else if (ops == 1) return 1;
-    else return 2; // more than one logical operator
+    else return 2;
 }
 
 Bitmap bitmap_from_condition(const char *cond) {
-    if (!cond) return createBitmap(0); // invalid bitmap
+    if (!cond) return createBitmap(0);
     if (strcmp(cond, "resident") == 0)
         return bitmapClone(&g_resident_idx.resident);
     if (strcmp(cond, "male") == 0)
         return bitmapClone(&g_gender_idx.male);
     if (strcmp(cond, "female") == 0)
-        return bitmapNOT(&g_gender_idx.male);\
-
-
+        return bitmapNOT(&g_gender_idx.male);
 
     int bt = getBloodTypeIndex(cond);
     if (bt != -1)
@@ -66,12 +61,13 @@ Bitmap bitmap_from_condition(const char *cond) {
     int ys = getYearStudyIndex(cond);
     if (ys != -1)
         return bitmapClone(&g_year_study_idx.bitmaps[ys]);
+
     int sp = getSpecialityIndex(cond);
     if (sp != -1)
         return bitmapClone(&g_speciality_idx.bitmaps[sp]);
 
-    return createBitmap(0); // invalid
-};
+    return createBitmap(0);
+}
 
 Bitmap getBitmap(char *s) {
     Bitmap invalid = createBitmap(0);
@@ -98,11 +94,10 @@ Bitmap getBitmap(char *s) {
     }
     if (ops == 0)
         return bm1;
-    //op
+
     op = strtok(NULL, " ");
     if (!op) { freeBitmap(&bm1); return invalid; }
 
-    //2nd cond
     token = strtok(NULL, " ");
     if (!token) { freeBitmap(&bm1); return invalid; }
 
@@ -119,7 +114,7 @@ Bitmap getBitmap(char *s) {
         freeBitmap(&bm2);
         bm2 = tmp;
     }
-    //apply op
+
     Bitmap result;
     if (strcmp(op, "and") == 0)
         result = bitmapAND(&bm1, &bm2);
@@ -132,148 +127,213 @@ Bitmap getBitmap(char *s) {
     return result;
 }
 
+// FIXED: Helper function to read limited input (blocks excess characters)
+void read_limited_input(char *buffer, int max_len) {
+    int i = 0;
+    int ch;
+    while (1) {
+        ch = _getch();
 
+        if (ch == 13) { // ENTER
+            printf("\n");  // move to next line
+            break;
+        }
+        else if (ch == 8) { // BACKSPACE
+            if (i > 0) {
+                i--;
+                printf("\b \b"); // erase character from console
+            }
+        }
+        else if (ch >= 32 && ch <= 126) { // printable characters INCLUDING space
+            if (i < max_len - 1) {
+                buffer[i++] = (char)ch;
+                printf("%c", ch);
+            }
+        }
+        // ignore other control characters
+    }
+    buffer[i] = '\0';
+}
+
+
+// FIXED: Query 4.1 - Added input validation & return option
 long query_4_1(LnOF_std *F) {
     char input[4];
     LnOF_blk buf;
-    printf("Please enter the blood type needed:  ");
-    scanf("%s", input);
-    int i = getBloodTypeIndex(input);
-    while (i == -1) {
-        printf("\nPlease enter a valid blood type: ");
-        scanf("%s", input);
-        i = getBloodTypeIndex(input);
+    student temp;
+    long C41 = 0;
+
+    printf("\nPlease Enter The Blood Type Needed: ");
+    read_limited_input(input, 4);  // FIXED: Limits to 3 chars
+
+    int bt_idx = getBloodTypeIndex(input);
+    while (bt_idx == -1) {
+        red();
+        printf("Invalid blood type! ");
+        white();
+        printf("Press ESC to Return to Main Menu, Any Other Key to Try Again: ");
+        int ch = _getch();
+        if (ch == 27) {  // FIXED: ESC returns to menu
+            printf("\nReturning to Menu...\n");
+            return 0;
+        }
+        printf("Please Enter The Blood Type Needed: \n");
+        read_limited_input(input, 4);
+        bt_idx = getBloodTypeIndex(input);
     }
 
-    Bitmap bm1 = g_blood_type_idx.bitmaps[i];
+    Bitmap bm1 = g_blood_type_idx.bitmaps[bt_idx];
     Bitmap bm2 = g_resident_idx.resident;
     Bitmap res = bitmapAND(&bm1, &bm2);
 
-    int j, check = 0;
-    i = 0;
-    student temp;
+    printf("\n");
     print_student_table_header();
-    long C41 = 0;
     int current_block = -1;
-    while (i < res.num_bytes) {
-        if (res.data[i] != 0) {
-            int position = i * 8;
-            int block_num = (position / MAXTAB) + 1;
 
-            if (block_num!=current_block) {
-                LnOF_readBlock(F, block_num, &buf);
-                C41++;
-                current_block = block_num;
-            }
-            j = 0;
-            int pos=i*8;
-            while (j < 8) {
-                check = getBit(&res, (i * 8 + j));
-                if (check == 1) {
-                    pos+=j;
-                    int off = pos % MAXTAB;
-                    temp = buf.tab[off];
-                    display_student(temp, block_num, off);
+    for (int byte_i = 0; byte_i < res.num_bytes; byte_i++) {
+        if (res.data[byte_i] == 0) continue;
+
+        for (int bit_j = 0; bit_j < 8; bit_j++) {
+            int pos = byte_i * 8 + bit_j;
+            if (getBit(&res, pos)) {
+                int block_num = (pos / MAXTAB) + 1;
+                int off = pos % MAXTAB;
+
+                if (block_num != current_block) {
+                    LnOF_readBlock(F, block_num, &buf);
+                    C41++;
+                    current_block = block_num;
                 }
-                j++;
+                temp = buf.tab[off];
+                display_student(temp, block_num, off);
             }
         }
-        i++;
     }
+    printf("\n");
     freeBitmap(&res);
     return C41;
 }
 
+// FIXED: Query 4.2 - Added input validation & return option
 long query_4_2(LnOF_std *F) {
     char input[4];
-    long C42=0;
+    long C42 = 0;
     LnOF_blk buf;
-    printf("Please enter the specialty to search:  ");
-    scanf("%s", input);
-    int i = getSpecialityIndex(input);
-    while (i == -1) {
-        printf("\nPlease enter a valid speciality: ");
-        scanf("%s", input);
-        i = getSpecialityIndex(input);
-    };
-    Bitmap res = g_speciality_idx.bitmaps[i];
-    int j, check = 0;
     student temp;
-    print_student_table_header();
-    i = 0;
-    int current_block = -1;
-    while (i < res.num_bytes) {
-        if (res.data[i] != 0) {
-            int position = i * 8;
-            int block_num = (position / MAXTAB) + 1;
 
-            if (block_num!=current_block) {
-                LnOF_readBlock(F, block_num, &buf);
-                C42++;
-                current_block = block_num;
-            }
-            j = 0;
-            int pos = i * 8;
-            while (j < 8) {
-                check = getBit(&res, (i * 8 + j));
-                if (check == 1) {
-                    pos+=j;
-                    int off = pos % MAXTAB;
-                    temp = buf.tab[off];
-                    display_student(temp, block_num, off);
+    printf("\nPlease enter the specialty (max 3 chars): ");
+    read_limited_input(input, 4);  // FIXED: Limits to 3 chars
+
+    int spec_idx = getSpeciality_input(input);
+    while (spec_idx == -1) {
+        red();
+        printf("Invalid speciality! ");
+        white();
+        printf("Press ESC to Return to Main Menu, Any Other Key to Try Again: ");        int ch = _getch();
+        if (ch == 27) {  // FIXED: ESC returns to menu
+            printf("\nReturning to menu...\n");
+            getch();
+            return 0;
+        }
+        printf("\n");
+        read_limited_input(input, 4);
+        spec_idx = getSpecialityIndex(input);
+    }
+
+    Bitmap res = g_speciality_idx.bitmaps[spec_idx];
+    printf("\n");
+    print_student_table_header();
+    int current_block = -1;
+
+    for (int byte_i = 0; byte_i < res.num_bytes; byte_i++) {
+        if (res.data[byte_i] == 0) continue;
+
+        for (int bit_j = 0; bit_j < 8; bit_j++) {
+            int pos = byte_i * 8 + bit_j;
+            if (getBit(&res, pos)) {
+                int block_num = (pos / MAXTAB) + 1;
+                int off = pos % MAXTAB;
+
+                if (block_num != current_block) {
+                    LnOF_readBlock(F, block_num, &buf);
+                    C42++;
+                    current_block = block_num;
                 }
-                j++;
+                temp = buf.tab[off];
+                display_student(temp, block_num, off);
             }
         }
-        i++;
     }
-    freeBitmap(&res);
+    printf("\n");
+
     return C42;
 }
 
+// FIXED: Query 4.3 - Added input validation & return option
 long query_4_3(LnOF_std *F) {
-    long C43=0;
+    long C43 = 0;
     LnOF_blk buf;
-    int yr1 = 0, yr2 = 0, i1=0, i2 = 0;
+    int yr1 = 0, yr2 = 0, i1 = 0, i2 = 0;
 
     while (1) {
-        printf("Please enter the first year: ");
-        scanf("%d", &yr1);
-        printf("Please enter the second year: ");
-        scanf("%d", &yr2);
+        printf("\nPlease enter the first year (2003-2008): ");
+        if (scanf("%d", &yr1) != 1) {
+            while (getchar() != '\n');  // Clear input buffer
+            red();
+            printf("Invalid input! ");
+            white();
+            continue;
+        }
+
+        printf("Please enter the second year (2003-2008): ");
+        if (scanf("%d", &yr2) != 1) {
+            while (getchar() != '\n');
+            red();
+            printf("Invalid input! ");
+            white();
+            continue;
+        }
+
         i1 = getBirthYearIndex(yr1);
-         i2 = getBirthYearIndex(yr2);
+        i2 = getBirthYearIndex(yr2);
 
-        if (i1 == -1 || i2 == -1) {
-            printf("Invalid year(s) entered. Please try again.\n\n");
+        if (i1 == -1 && i2 == -1) {
+            red();
+            printf("Invalid year(s) entered. ");
+            white();
+            printf("Press ESC to Return to Main Menu, Any Other Key to Try Again: ");
+            int ch = _getch();
+            if (ch == 27) {  // FIXED: ESC returns to menu
+                printf("\nReturning to menu...\n");
+                return 0;
+            }
+            printf("\n");
             continue;
         }
 
-        // Ensure at least one year is greater than 2005
         if (yr1 <= 2005 && yr2 <= 2005) {
-            printf("At least one year must be greater than 2005. Please try again.\n\n");
+            red();
+            printf("At least one year must be greater than 2005. ");
+            white();
+            printf("Try again.\n\n");
             continue;
         }
 
-        // Adjust the lower bound if necessary
         if (yr1 <= 2005) yr1 = 2006;
         if (yr2 <= 2005) yr2 = 2006;
 
-        // Ensure yr1 <= yr2
         if (yr2 < yr1) {
             int temp = yr1;
             yr1 = yr2;
             yr2 = temp;
         }
 
-        break;  // valid input
+        i1 = getBirthYearIndex(yr1);
+        i2 = getBirthYearIndex(yr2);
+        break;
     }
 
-
-    // Initialize result bitmap with the first year
-    Bitmap res = g_birth_year_idx.bitmaps[i1];
-
-    // OR with remaining years in the range (i1+1 to i2 inclusive)
+    Bitmap res = bitmapClone(&g_birth_year_idx.bitmaps[i1]);  // FIXED: Clone to avoid freeing original
     for (int idx = i1 + 1; idx <= i2; idx++) {
         Bitmap bm = g_birth_year_idx.bitmaps[idx];
         Bitmap temp = bitmapOR(&res, &bm);
@@ -281,86 +341,87 @@ long query_4_3(LnOF_std *F) {
         res = temp;
     }
 
-    int i = 0, j;
-    int current_block = -1;
-    int check;
-    student temp_student;
+    printf("\n");
     print_student_table_header();
+    int current_block = -1;
+    student temp_student;
 
-    while (i < res.num_bytes) {
-        if (res.data[i] != 0) {
-            int position = i * 8;
-            int block_num = (position / MAXTAB) + 1;
+    for (int byte_i = 0; byte_i < res.num_bytes; byte_i++) {
+        if (res.data[byte_i] == 0) continue;
 
-            if (block_num != current_block) {
-                LnOF_readBlock(F, block_num, &buf);
-                C43++;
-                current_block = block_num;
-            }
+        for (int bit_j = 0; bit_j < 8; bit_j++) {
+            int pos = byte_i * 8 + bit_j;
+            if (getBit(&res, pos)) {
+                int block_num = (pos / MAXTAB) + 1;
+                int off = pos % MAXTAB;
 
-            for (j = 0; j < 8; j++) {
-                check = getBit(&res, position + j);
-                int pos = i * 8;
-                if (check == 1) {
-                    pos+=j;
-                    int off = pos % MAXTAB;
-                    temp_student = buf.tab[off];
-                    display_student(temp_student, block_num, off);
+                if (block_num != current_block) {
+                    LnOF_readBlock(F, block_num, &buf);
+                    C43++;
+                    current_block = block_num;
                 }
+                temp_student = buf.tab[off];
+                display_student(temp_student, block_num, off);
             }
         }
-        i++;
     }
+
     freeBitmap(&res);
     return C43;
+    printf("\n");
 }
 
+// FIXED: Query 4.4 - Added input validation & return option
 long query_4_4(LnOF_std *F) {
-    long C44=0;
+    long C44 = 0;
     LnOF_blk buf;
     char input[4];
-    printf("Please enter the study year: ");
-    scanf("%s", input);
-    printf("\n");
-    int i=getYearStudyIndex(input);
-    while (i==-1) {
-        printf("Please enter a valid study year (1CP,2CP..): ");
-        scanf("%s", input);
+
+    printf("\nPlease enter the study year (max 3 chars): ");
+    read_limited_input(input, 4);  // FIXED: Limits to 3 chars
+
+    int ys_idx = getYearStudyIndex(input);
+    while (ys_idx == -1) {
+        red();
+        printf("Invalid study year! ");
+        white();
+        printf("Try again (or press ESC to return): ");
+
+        int ch = _getch();
+        if (ch == 27) {  // FIXED: ESC returns to menu
+            printf("\nReturning to menu...\n");
+            return 0;
+        }
         printf("\n");
-    };
-    Bitmap res = g_speciality_idx.bitmaps[i];
-    int j, check = 0;
-    i = 0;
-    student temp;
+        read_limited_input(input, 4);
+        ys_idx = getYearStudyIndex(input);
+    }
+
+    Bitmap res = g_year_study_idx.bitmaps[ys_idx];
+    printf("\n");
     print_student_table_header();
     int current_block = -1;
-    while (i < res.num_bytes) {
-        if (res.data[i] != 0) {
-            int position = i * 8;
-            int block_num = (position / MAXTAB) + 1;
+    student temp;
 
-            if (block_num!=current_block) {
-                LnOF_readBlock(F, block_num, &buf);
-                C44++;
-                current_block = block_num;
-            }
-            j = 0;
-            int pos=i*8;
-            while (j < 8) {
-                check = getBit(&res, (i * 8 + j));
-                if (check == 1) {
-                    pos+=j;
-                    int off = pos % MAXTAB;
-                    temp = buf.tab[off];
-                    display_student(temp, block_num, off);
+    for (int byte_i = 0; byte_i < res.num_bytes; byte_i++) {
+        if (res.data[byte_i] == 0) continue;
+
+        for (int bit_j = 0; bit_j < 8; bit_j++) {
+            int pos = byte_i * 8 + bit_j;
+            if (getBit(&res, pos)) {
+                int block_num = (pos / MAXTAB) + 1;
+                int off = pos % MAXTAB;
+
+                if (block_num != current_block) {
+                    LnOF_readBlock(F, block_num, &buf);
+                    C44++;
+                    current_block = block_num;
                 }
-                j++;
+                temp = buf.tab[off];
+                display_student(temp, block_num, off);
             }
         }
-        i++;
     }
-    freeBitmap(&res);
+    printf("\n");
     return C44;
 }
-
-

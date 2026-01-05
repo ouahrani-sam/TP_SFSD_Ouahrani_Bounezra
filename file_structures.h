@@ -12,6 +12,26 @@
 #include "time.h"
 #include "ctype.h"
 
+extern long tails_LnOF[200];
+
+/**** ****************************************** ****/
+/**** For ID generation                          ****/
+/**** ****************************************** ****/
+#define ID_MIN 1000
+#define ID_MAX 9000
+#define ID_COUNT (ID_MAX - ID_MIN + 1)
+
+static int id_pool[ID_COUNT];
+static int id_pos = 0;
+static int id_initialized = 0;
+
+/* Initializes the unique random ID generator */
+void init_id_generator(void);
+
+/* Returns a unique random student ID
+   Returns -1 if all IDs are exhausted */
+int get_random_unique_id(void);
+
 /**** ****************************************** ****/
 /**** The file structure used (LnOF)             ****/
 /**** ****************************************** ****/
@@ -181,6 +201,8 @@ Bitmap bitmapOR(Bitmap *bm1, Bitmap *bm2);
 Bitmap bitmapNOT(Bitmap *bm);
 void freeBitmap(Bitmap *bm);
 Bitmap bitmapClone(const Bitmap *bm1);
+void growBitmap(Bitmap *bm);
+void shrinkBitmap(Bitmap *bm);
 
 /**** ****************************************** ****/
 /**** The bitmap helpers       ****/
@@ -189,6 +211,7 @@ Bitmap bitmapClone(const Bitmap *bm1);
 int getBloodTypeIndex(const char *blood_type);
 int getYearStudyIndex(const char *year_study);
 int getSpecialityIndex(const char *speciality);
+int getSpeciality_input(const char *speciality);
 int getBirthYearIndex(int year);
 int extractYearFromDate(const char *date);
 
@@ -198,13 +221,13 @@ int extractYearFromDate(const char *date);
 /**** ****************************************** ****/
 
 void init_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                          GenderIndex *gen_idx, YearStudyIndex *ys_idx,
-                          SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
-                          int num_students);
+                  GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                  SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
+                  int num_students);
 
 void free_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                    GenderIndex *gen_idx, YearStudyIndex *ys_idx,
-                    SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
+                  GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                  SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
 
 
 /**** ****************************************** ****/
@@ -212,30 +235,32 @@ void free_bitmaps(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
 /**** ****************************************** ****/
 
 void update_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                             GenderIndex *gen_idx, YearStudyIndex *ys_idx,
-                             SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
-                             student *s, int position);
-
-void clear_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
                             GenderIndex *gen_idx, YearStudyIndex *ys_idx,
                             SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
                             student *s, int position);
+
+void clear_bitmaps_student(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
+                           GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                           SpecialityIndex *spec_idx, BirthYearIndex *by_idx,
+                           student *s, int position);
+
+void grow_bitmaps_student(void);
+void insert_bitmaps_student(student *s);
+void shrink_bitmaps_student(void);
 
 /**** ****************************************** ****/
 /**** save/load bitmaps       ****/
 /**** ****************************************** ****/
 
 long save_bitmaps_to_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                               GenderIndex *gen_idx, YearStudyIndex *ys_idx,
-                               SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
+                           GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                           SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
 
 long load_bitmaps_from_files(BloodTypeIndex *bt_idx, ResidentIndex *res_idx,
-                                 GenderIndex *gen_idx, YearStudyIndex *ys_idx,
-                                 SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
+                             GenderIndex *gen_idx, YearStudyIndex *ys_idx,
+                             SpecialityIndex *spec_idx, BirthYearIndex *by_idx);
 
 /**** The bitmap global indexess       ****/
-
-
 extern BloodTypeIndex g_blood_type_idx;
 extern ResidentIndex g_resident_idx;
 extern GenderIndex g_gender_idx;
@@ -268,5 +293,32 @@ void create_date(student *A);
 void LnOF_print_block(LnOF_std *F, long block_num);
 void display_student(student s, long block_num, long pos);
 void print_student_table_header(void);
+void printBitmap(const Bitmap *bm,const char *name);
+
+/**** ****************************************** ****/
+/**** The LOF (sorted) file structures        ****/
+/**** ****************************************** ****/
+
+typedef struct lof_blk_ {
+    student tab[MAXTAB];
+    long nb;      // number of records in this block
+} lof_blk;
+
+typedef struct lof_hdr_ {
+    long nblk;    // number of blocks in file
+} lof_hdr;
+
+typedef struct Lof_ {
+    FILE *f;
+    lof_hdr h;
+} Lof_std;
+
+/****   LOF abstract machine   ****/
+void Lof_open(Lof_std **F, const char *fname, char mode);
+void Lof_close(Lof_std *F);
+void Lof_readBlock(Lof_std *F, long i, lof_blk *buf);
+void Lof_writeBlock(Lof_std *F, long i, lof_blk *buf);
+long Lof_allocBlock(Lof_std *F);
+void Lof_print_block(Lof_std *F, long block_num);
 
 #endif //FILE_STRUCTURES_H

@@ -6,6 +6,7 @@
 #define PART4_H
 
 #include "part3.h"
+void read_limited_input(char *buffer, int max_len);
 
 long query_4_1(LnOF_std *F);
 long query_4_2(LnOF_std *F);
